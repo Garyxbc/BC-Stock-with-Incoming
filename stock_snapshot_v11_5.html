@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Size &amp; Stock Snapshot — Brewing Culture</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f8f7f4;color:#1a1a1a;min-height:100vh}
+.wrap{max-width:1160px;margin:0 auto;padding:1.5rem 1rem}
+h1{font-size:23px;font-weight:700;text-align:center;letter-spacing:-.3px}
+.subtitle{text-align:center;font-size:12.5px;color:#666;margin:.3rem 0 1.2rem}
+.card{background:#fff;border:1px solid #e8e5df;border-radius:12px;padding:.9rem 1.1rem;margin-bottom:.85rem;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.ok-banner{background:#f0faf4;border:1px solid #b6dfc8;border-radius:8px;padding:.45rem .85rem;font-size:12px;color:#1e7a45;display:flex;align-items:center;gap:.5rem;margin-bottom:.5rem}
+.upload-row{display:flex;flex-wrap:wrap;gap:.6rem;margin-bottom:.75rem}
+.upload-btn{display:flex;align-items:center;gap:.5rem;padding:8px 14px;border:1.5px dashed #d0ccc4;border-radius:8px;cursor:pointer;font-size:12.5px;color:#555;background:#fafaf8;flex:1;min-width:200px;justify-content:center;transition:all .15s}
+.upload-btn:hover{border-color:#888;background:#f5f3ef;color:#1a1a1a}
+.upload-btn input{display:none}
+.settings-row{display:flex;flex-wrap:wrap;gap:1rem;align-items:center}
+.setting{display:flex;align-items:center;gap:.4rem;font-size:13px;color:#444}
+.setting label{white-space:nowrap}
+.setting input[type=number]{width:64px;padding:4px 8px;font-size:13px;border:1px solid #ccc;border-radius:6px}
+.recalc-btn{padding:5px 14px;font-size:12px;font-weight:600;border:none;border-radius:6px;background:#1a1a1a;color:#fff;cursor:pointer}
+.pills{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:.8rem}
+.pill{padding:3px 10px;border-radius:20px;font-size:11.5px;font-weight:500;cursor:pointer;border:1.5px solid transparent;white-space:nowrap}
+.pill.active{border-color:currentColor}
+.p-STOCKOUT{background:#e8e8e8;color:#555}.p-CRITICAL{background:#fde8e8;color:#b03030}
+.p-BELOW{background:#fff3e0;color:#8a5a00}.p-HEALTHY{background:#e6f5e9;color:#2a7a3a}
+.p-HIGH{background:#e3f2fd;color:#1255a0}.p-OVER{background:#e8f5e9;color:#1b5e20}.p-NODATA{background:#f5f5f5;color:#888}
+.card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:.7rem;flex-wrap:wrap;gap:.5rem}
+.card-title{font-size:14px;font-weight:700}
+.tabs{display:flex;gap:3px;flex-wrap:wrap}
+.tab{padding:5px 12px;border-radius:7px;font-size:12px;cursor:pointer;border:1px solid #d0ccc4;background:#f5f3ef;color:#666}
+.tab.active{background:#1a1a1a;color:#fff;border-color:#1a1a1a}
+.toolbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:.7rem}
+.toolbar input[type=text]{flex:1;min-width:160px;padding:6px 10px;font-size:12.5px;border:1px solid #d0ccc4;border-radius:6px}
+.toolbar select{padding:6px 8px;font-size:12px;border:1px solid #d0ccc4;border-radius:6px;background:#fff}
+.sort-btn{padding:5px 10px;font-size:12px;border:1px solid #d0ccc4;border-radius:6px;cursor:pointer;background:#f5f3ef;color:#555}
+.sort-btn.active{background:#1a1a1a;color:#fff;border-color:#1a1a1a}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{font-size:11px;font-weight:600;color:#888;text-align:left;padding:6px 5px;border-bottom:1px solid #eee;white-space:nowrap}
+td{padding:6px 5px;border-bottom:1px solid #f2f0ec;vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr.vr td{background:#fafaf8}
+.xb{background:none;border:none;cursor:pointer;color:#aaa;font-size:9px;width:14px;padding:0}
+.bw{display:flex;gap:1.5px}.bsq{width:11px;height:11px;border-radius:1.5px;flex-shrink:0}
+.badge{display:inline-block;padding:1.5px 7px;border-radius:10px;font-size:10.5px;font-weight:600;white-space:nowrap}
+.badge-STOCKOUT{background:#e8e8e8;color:#555}.badge-CRITICAL{background:#fde8e8;color:#b03030}
+.badge-BELOW{background:#fff3e0;color:#8a5a00}.badge-HEALTHY{background:#e6f5e9;color:#2a7a3a}
+.badge-HIGH{background:#e3f2fd;color:#1255a0}.badge-OVER{background:#e8f5e9;color:#1b5e20}.badge-NODATA{background:#f5f5f5;color:#888}
+.rbadge{background:#fff3e0;border:1px solid #ffcc80;color:#8a5a00;font-size:10.5px;font-weight:700;padding:1.5px 7px;border-radius:10px;display:inline-block}
+.skum{font-family:'SF Mono',Monaco,Consolas,monospace;font-size:10px;color:#888}
+.atag{background:#e8f5e9;border:1px solid #a5d6a7;color:#1b5e20;font-size:10px;padding:0 5px;border-radius:4px;font-weight:600;display:inline-block}
+.pg{display:flex;align-items:center;gap:6px;margin-top:.7rem;justify-content:flex-end;font-size:12px}
+.pgb{padding:4px 10px;border:1px solid #d0ccc4;border-radius:6px;cursor:pointer;background:#f5f3ef;color:#333;font-size:12px}
+.pgb:disabled{opacity:.35;cursor:not-allowed}
+.rstat{background:#fff;border:1px solid #e8e5df;border-radius:8px;padding:.6rem .9rem;flex:1;min-width:110px}
+.rsl{font-size:11px;color:#888;margin-bottom:2px}.rsv{font-size:20px;font-weight:700}
+.expbtn{padding:6px 14px;font-size:12px;font-weight:600;border:1px solid #d0ccc4;border-radius:6px;cursor:pointer;background:#f5f3ef;color:#333}
+.bcard{background:#fff;border:1px solid #e8e5df;border-radius:8px;padding:.75rem 1rem;margin-bottom:.6rem}
+.bhdr{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:.5rem;gap:.5rem}
+.bname{font-size:12.5px;font-weight:600}
+.bsold{background:#fff3cd;border:1px solid #ffc107;color:#7a5200;font-size:11px;padding:1px 7px;border-radius:10px;font-weight:600;white-space:nowrap}
+.autob{background:#e3f2fd;border:1px solid #90caf9;color:#1255a0;font-size:10px;padding:0 5px;border-radius:4px;font-weight:600;margin-left:5px}
+.manb{background:#fff3e0;border:1px solid #ffcc80;color:#8a5a00;font-size:10px;padding:0 5px;border-radius:4px;font-weight:600;margin-left:5px}
+.crow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px}
+.crow select{flex:1;min-width:220px;padding:4px 7px;font-size:12px;border:1px solid #d0ccc4;border-radius:6px;background:#fff}
+.crow input[type=number]{width:56px;padding:4px 7px;font-size:12px;border:1px solid #d0ccc4;border-radius:6px}
+.delbtn{padding:3px 8px;font-size:11px;border:1px solid #f5c6cb;border-radius:5px;background:#fff5f5;color:#b03030;cursor:pointer}
+.addcbtn{padding:4px 10px;font-size:11.5px;border:1px solid #b6dfc8;border-radius:6px;background:#f0faf4;color:#1e7a45;cursor:pointer;margin-top:4px}
+.delbundle{padding:3px 9px;font-size:11px;border:1px solid #f5c6cb;border-radius:5px;background:#fff5f5;color:#b03030;cursor:pointer;margin-left:6px}
+.applybtn{padding:8px 20px;font-size:13px;font-weight:700;border:none;border-radius:8px;background:#1a1a1a;color:#fff;cursor:pointer}
+.applybtn:hover{background:#333}
+.bmnotice{background:#fff8e1;border:1px solid #ffe082;border-radius:8px;padding:.6rem .9rem;font-size:12px;color:#7a5200;margin-bottom:.75rem;line-height:1.6}
+.bmsec{font-size:11px;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:.05em;padding:.5rem 0 .35rem;border-bottom:1px solid #f0ede8;margin-bottom:.5rem}
+.pickpanel{background:#f8f7f4;border:1px solid #e0ddd7;border-radius:10px;padding:.9rem 1rem;margin-bottom:1rem}
+.pickpanel h3{font-size:13px;font-weight:700;margin-bottom:.65rem}
+.picksearch{width:100%;padding:7px 10px;font-size:13px;border:1px solid #d0ccc4;border-radius:7px;margin-bottom:.5rem}
+.picksearch:focus{outline:none;border-color:#888}
+.picklist{max-height:240px;overflow-y:auto;border:1px solid #e8e5df;border-radius:7px;background:#fff}
+.pitem{display:flex;align-items:center;justify-content:space-between;padding:7px 10px;border-bottom:1px solid #f2f0ec;gap:.5rem}
+.pitem:last-child{border-bottom:none}
+.pitem:hover:not(.padded){background:#f5f3ef;cursor:pointer}
+.padded{background:#f0faf4;opacity:.7}
+.pleft{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+.pname{font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pmeta{font-size:10.5px;color:#888}
+.psold{font-size:11px;font-weight:600;color:#7a5200;background:#fff3cd;border:1px solid #ffc107;padding:1px 6px;border-radius:8px;white-space:nowrap}
+.paddbtn{padding:3px 10px;font-size:11.5px;font-weight:600;border:none;border-radius:5px;background:#1a1a1a;color:#fff;cursor:pointer;white-space:nowrap}
+.pdone{font-size:11px;color:#1e7a45;font-weight:600;white-space:nowrap}
+.pempty{padding:1rem;text-align:center;font-size:12.5px;color:#aaa}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Size &amp; Stock Snapshot&#x2122;</h1>
+<div id="settings-load-info" style="display:none;text-align:center;font-size:11.5px;color:#1e7a45;margin-bottom:.4rem;background:#f0faf4;border:1px solid #b6dfc8;border-radius:6px;padding:4px 10px"></div>
+<div style="display:flex;justify-content:center;gap:6px;margin-bottom:.6rem;flex-wrap:wrap">
+  <button onclick="saveSettings()"   style="padding:4px 12px;font-size:11.5px;font-weight:600;border:1px solid #b6dfc8;border-radius:6px;background:#f0faf4;color:#1e7a45;cursor:pointer">&#128190; Save settings</button>
+  <button onclick="loadSettings()"   style="padding:4px 12px;font-size:11.5px;font-weight:600;border:1px solid #d0ccc4;border-radius:6px;background:#f5f3ef;color:#444;cursor:pointer">&#128257; Load settings</button>
+  <button onclick="exportSettings()" style="padding:4px 12px;font-size:11.5px;font-weight:600;border:1px solid #d0ccc4;border-radius:6px;background:#f5f3ef;color:#444;cursor:pointer">&#8595; Export .json</button>
+  <button onclick="importSettings()" style="padding:4px 12px;font-size:11.5px;font-weight:600;border:1px solid #d0ccc4;border-radius:6px;background:#f5f3ef;color:#444;cursor:pointer">&#8593; Import .json</button>
+</div>
+<div id="save-toast" style="display:none;position:fixed;bottom:1.5rem;right:1.5rem;padding:10px 18px;border-radius:8px;color:#fff;font-size:13px;font-weight:600;z-index:9999;transition:opacity .4s;box-shadow:0 2px 12px rgba(0,0,0,.2)"></div>
+<div class="subtitle" id="sub">Brewing Culture &nbsp;&middot;&nbsp; Stock cover and size mix analysis &nbsp;&middot;&nbsp; Mar 11 &ndash; Apr 10, 2026</div>
+<div class="card">
+  <div class="upload-row">
+    <label class="upload-btn"><input type="file" id="inv-input" accept=".csv"><strong>&#8593; Inventory CSV</strong>&nbsp; from Shopify</label>
+    <label class="upload-btn"><input type="file" id="bun-input" accept=".csv"><strong>&#8593; Bundles.app CSV</strong>&nbsp; variants export</label>
+    <label class="upload-btn" style="border-color:#90caf9;background:#f0f6ff;color:#1255a0"><input type="file" id="inc-input" accept=".csv"><strong>&#8593; Transfers CSV</strong>&nbsp; incoming stock</label>
+  </div>
+  <div id="ibanner" class="ok-banner" style="display:none"></div>
+  <div id="bbanner" class="ok-banner" style="display:none"></div>
+  <div id="incbanner" class="ok-banner" style="display:none;background:#f0f6ff;border-color:#90caf9;color:#1255a0"></div>
+  <div class="settings-row">
+    <div class="setting"><label>Desired weeks cover</label><input type="number" id="dw" value="24" min="1" max="104"><span style="color:#888;font-size:12px">wks</span></div>
+    <div class="setting"><label>Lead time</label><input type="number" id="lt" value="0" min="0" max="52"><span style="color:#888;font-size:12px">wks</span></div>
+    <button class="recalc-btn" onclick="fullRefresh()">Recalculate</button>
+  </div>
+</div>
+<div class="card">
+  <div class="card-header">
+    <div class="card-title" id="ititle">Inventory</div>
+    <div class="tabs">
+      <div class="tab active" id="tab-stock"   onclick="switchTab('stock')">Stock cover</div>
+      <div class="tab"        id="tab-reorder" onclick="switchTab('reorder')">&#128230; Reorder list</div>
+      <div class="tab"        id="tab-size"    onclick="switchTab('size')">Size mix</div>
+      <div class="tab"        id="tab-cat"     onclick="switchTab('cat')">Category mix</div>
+      <div class="tab"        id="tab-bundles" onclick="switchTab('bundles')">&#128241; Bundle manager</div>
+    </div>
+  </div>
+  <div class="pills" id="pills"></div>
+  <div id="view-stock">
+    <div class="toolbar">
+      <input type="text" id="srch" placeholder="Search products or SKUs...">
+      <select id="catf"><option value="">All categories</option></select>
+      <select id="stf"><option value="">All status</option><option>STOCKOUT</option><option>CRITICAL</option><option>BELOW</option><option>HEALTHY</option><option>HIGH</option><option>OVER</option><option>NO DATA</option></select>
+      <button class="sort-btn active" onclick="setSort('sold',this)">Most sold</button>
+      <button class="sort-btn" onclick="setSort('az',this)">A&ndash;Z</button>
+    </div>
+    <table><thead><tr><th style="width:16px"></th><th>Product</th><th>SKU</th><th>Category</th><th style="text-align:right">Sold</th><th style="text-align:right">Bundle adj.</th><th style="text-align:right">SOH</th><th style="text-align:right;color:#1255a0">Incoming</th><th style="text-align:right">SOH+Inc</th><th>Status</th><th style="min-width:160px">Stock cover</th><th style="text-align:right">Weeks</th></tr></thead><tbody id="sbody"></tbody></table>
+    <div class="pg"><span id="pgi" style="color:#888"></span><button class="pgb" id="pgprev" onclick="changePage(-1)">&#8249; Prev</button><button class="pgb" id="pgnext" onclick="changePage(1)">Next &#8250;</button></div>
+  </div>
+  <div id="view-reorder" style="display:none">
+    <div style="display:flex;flex-wrap:wrap;gap:.6rem;margin-bottom:1rem" id="rsumm"></div>
+    <div style="display:flex;justify-content:flex-end;margin-bottom:.6rem"><button class="expbtn" onclick="exportCSV()">&#8595; Export CSV</button></div>
+    <table><thead><tr><th>Product / Variant</th><th>SKU</th><th>Category</th><th>Status</th><th style="text-align:right">Sold/wk</th><th style="text-align:right">SOH</th><th style="text-align:right;color:#1255a0">Incoming</th><th style="text-align:right">Weeks left</th><th style="text-align:right">Reorder qty</th><th style="text-align:right">Target SOH</th></tr></thead><tbody id="rbody"></tbody></table>
+  </div>
+  <div id="view-size" style="display:none">
+    <table><thead><tr><th>Product</th><th>SKU</th><th>Category</th><th>Variant breakdown (SOH)</th><th style="text-align:right">Total SOH</th></tr></thead><tbody id="szbody"></tbody></table>
+  </div>
+  <div id="view-cat" style="display:none">
+    <table><thead><tr><th>Category</th><th style="text-align:right">Products</th><th style="text-align:right">Sold</th><th style="text-align:right">SOH</th><th style="min-width:140px">Status mix</th><th style="text-align:right">Avg weeks</th></tr></thead><tbody id="cbody"></tbody></table>
+  </div>
+  <div id="view-bundles" style="display:none">
+    <div class="bmnotice"><strong>AUTO</strong> bundles have components detected automatically. <strong>MANUAL</strong> bundles need components added below. Click <strong>Apply &amp; Recalculate</strong> to fold bundle sales into each component's sold count.</div>
+    <div class="pickpanel">
+      <h3>Add existing bundle from inventory</h3>
+      <input class="picksearch" id="psearch" type="text" placeholder="Search by name or SKU...">
+      <div class="picklist" id="plist"></div>
+    </div>
+    <div id="blist"></div>
+    <div style="margin-top:1rem;display:flex;align-items:center;gap:.75rem;flex-wrap:wrap">
+      <button class="applybtn" onclick="applyBundles()">&#10003; Apply &amp; recalculate stock cover</button>
+      <span id="bstatus" style="font-size:12px;color:#1e7a45;font-weight:600"></span>
+    </div>
+  </div>
+</div>
+</div>
+<script id="J-inv"    type="application/json">[["BC Coffee Lovers Keychain - FG", "Portafilter Handle", "LY-KC/P", "free_gift", 205, 232], ["BC Knock Box - FG", "Default Title", "SM-KBB/FG", "free_gift", 186, 0], ["BC Coffee Tamping Station V2 Ultimate Set", "53mm/ 54mm", "USV2-54-7", "Coffee Maker & Espresso Machine Accessories", 133, 599], ["BC Coffee Lovers Keychain - FG", "Milk Jug", "LY-KC/MJ", "free_gift", 99, 203], ["BC Coffee Tamping Station V2 Ultimate Set", "58mm", "USV2-58-7", "Coffee Maker & Espresso Machine Accessories", 72, 256], ["BC Vacuum Sealed Coffee Canister Black", "1200ml / One Only", "XH-C/1200", "Food Storage Containers", 67, 175], ["BC Coffee WDT Tool N8", "Default Title", "ON-WDT/V2", "Coffee Maker & Espresso Machine Accessories", 56, 1840], ["BC Breville 54mm Bottomless Portafilter with DLX Basket Titanium Black", "Default Title", "BL-BBP/B54", "Portafilters", 54, 0], ["BC Coffee Lovers Keychain - FG", "Coffee Tamper", "LY-KC/CT", "free_gift", 47, 153], ["BC Coffee Puck Screen", "53mm / One Only", "BL-PS/53", "Portafilters", 47, 1143], ["BC Breville Bottomless Portafilter 54mm - Blackwood", "Default Title", "B54-BL/HBW", "Portafilters", 43, 223], ["BC SMART COFFEE SCALE 2.0 BLACK", "Default Title", "LY-CS", "Digital Scales", 41, 459], ["BC Breville Bottomless Portafilter 54mm - Rosewood", "Default Title", "B54-BL/HRW", "Portafilters", 40, 220], ["BC Vacuum Sealed Coffee Canister Black", "1200ml / Set of 2", "XH-C/1200x2", "Food Storage Containers", 30, 87], ["The Stack Coffee Mug 320ml - Set of 3", "Default Title", "DL-SM/SD + DL-SM/MD + DL-SM/C", "Mugs", 30, 116], ["BC Knock Box Hexagon Mini", "Default Title", "SM-KBB", "Coffee Maker & Espresso Machine Accessories", 28, 1], ["BC Coffee Tamping Station V2", "Default Title", "TSV2", "Coffee Maker & Espresso Machine Accessories", 28, 1149], ["BC Breville Bottomless Portafilter 54mm - Dual Black", "Default Title", "B54-BL//HBB", "Portafilters", 23, 22], ["BC Magnetic Dosing Ring Black N1", "58mm", "BL-DRB/58", "Coffee Dosers", 23, 272], ["BC Breville 54mm Bottomless Portafilter Black/Rosewood - Limited Edition", "Default Title", "BB54-BL/HBWN", "Portafilters", 23, 78], ["BC Coffee Measuring Scoop Metal Black", "Default Title", "DS-CMS/B", "Coffee Dosers", 22, 0], ["BC Auto-Levelling Coffee Tamper V2", "53.35mm", "ON-TV2/53", "Coffee Maker & Espresso Machine Accessories", 22, 1236], ["BC Magnetic Dosing Ring Black N1", "53mm", "BL-DRB/53", "Coffee Dosers", 22, 293], ["BC Precision DLX Filter Basket", "58mm", "BL-DLX58", "Portafilters", 22, 192], ["Handmade Coffee Mug 350ml - Set of 3", "Default Title", "LS-HM/OS + LS-HM/RD + LS-HM/GI", "Mugs", 22, 107], ["BC Coffee Tamping Station V3 Black Set", "53mm/ 54mm", "BDV3-54/7", "Coffee Maker & Espresso Machine Accessories", 21, 178], ["BC Premium Coffee Knock Box", "Matt Black", "LY-KB/B", "Espresso Accessories", 21, 296], ["BC Breville Bottomless Portafilter 54mm - Black & Rosewood", "Default Title", "B54-BL//HBR", "Portafilters", 20, 150], ["Bincoo Coffee Portafilter Holder Black", "Default Title", "BC-PH/B", "Portafilters", 20, 57], ["BC Breville 58mm Bottomless Portafilter with DLX Basket Titanium Black", "Default Title", "BL-BBP/B58", "Portafilters", 19, 97], ["BC Silicone Tamping Mat", "Default Title", "ON-TMB", "Coffee Maker & Espresso Machine Accessories", 18, 0], ["BC Espresso Coffee Scale R10 Black", "Default Title", "LY-ECS/B", "Digital Scales", 18, 279], ["BC RDT Spray Bottle", "Default Title", "BC-RDTS", "Espresso Accessories", 18, 475], ["MHW Coffee Puck Screen", "58.5mm", "MH-PS/58", "Portafilters", 18, 74], ["BC Dosing Ring Black", "58mm", "ON-DR/B58", "Coffee Dosers", 17, 256], ["BC Coffee Puck Screen", "58.35mm / One Only", "BL-PS/58", "Portafilters", 17, 686], ["BC Precision DLX Filter Basket", "54mm", "BL-DLX54", "Portafilters", 16, 114], ["BC Coffee Puck Screen Titanium Black", "53.3mm", "BL-PSB/53", "Portafilters", 16, 183], ["BC Breville 58mm Dual Boiler/Oracle Bottomless Portafilter - Rosewood", "Default Title", "B58-BL/HRW", "Portafilters", 16, 47], ["BC Coffee Distributor Tool Black", "53mm", "ON-D/53", "Coffee Maker & Espresso Machine Accessories", 15, 1588], ["BC Coffee Cleaning Brush", "Default Title", "BC-CB", "Coffee Dosers", 15, 599], ["BC Pro Milk Jug with Thermometer Sticker - Black", "350ml", "ON-MJ/B350", "Milk Systems", 15, 87], ["BC Auto-Levelling Coffee Tamper V2", "58.35mm", "ON-TV2/58", "Coffee Maker & Espresso Machine Accessories", 15, 639], ["BC Milk Jug Thermometer", "Default Title", "MJTS", "Milk Systems", 14, 805], ["BC Espresso Measuring Cup 100ml", "Black", "BL-EMC/B", "Coffee Dosers", 14, 232], ["BC Coffee Dosing Tray Scale", "ABS Walnut", "CD-DTS/W", "Digital Scales", 14, 204], ["Handcrafted Ceramic Coffee Mug 220ml Hasi", "Mug only", "HASI", "Coffee & Tea Cups", 14, 75], ["BC Double Shot Filter Basket 18g - 58mm", "Default Title", "LY-FB58/18", "Portafilters", 14, 190], ["BC Coffee Tamping Station V3 Black Set", "58mm", "BDV3-58/7", "Coffee Maker & Espresso Machine Accessories", 13, 180], ["Celestial Stoneware Mugs 400ml - Set of 2", "Default Title", "QY-CM/SL+QY-CM/L", "Mugs", 13, 265], ["BC Coffee Filter Basket 58mm 22g", "Default Title", "LY-FB58/22", "Portafilters", 13, 191], ["BC Coffee Puck Screen Titanium Black", "58.5mm", "BL-PSB/58", "Portafilters", 13, 340], ["BC Premium Coffee Dosing Cup Black", "58mm", "LY-DC/58", "Coffee Dosers", 13, 9], ["BC Pro Milk Jug with Thermometer Sticker - Black", "600ml", "ON-MJ/B600", "Milk Systems", 12, 103], ["BC SMART COFFEE SCALE 2.0 MINI BLACK", "Default Title", "LY-CSMN", "Digital Scales", 12, 0], ["BC Coffee Lovers Keychain", "Portafilter Handle", "LY-KC/P", "Coffee Maker & Espresso Machine Accessories", 11, 992], ["BC Coffee Tamping Station V2 Ultimate Set", "51mm", "USV2-51-7", "Coffee Maker & Espresso Machine Accessories", 11, 190], ["BC Self-Levelling Coffee Tamper V3 Black", "58.5mm", "BL-CTBV3/58", "Coffee Maker & Espresso Machine Accessories", 11, 269], ["BC Vacuum Sealed Coffee Canister Black", "400ml / One Only", "XH-C/400", "Food Storage Containers", 11, 0], ["Coffee Blind Basket 58mm", "Default Title", "LY-BB58", "Portafilters", 11, 202], ["BC Self-Levelling Coffee Tamper V3 Black", "53.5mm", "BL-CTBV3/53", "Coffee Maker & Espresso Machine Accessories", 11, 262], ["BC Coffee V2 Tamping Station Distributor & Tamper Set", "53mm/ 54mm", "TSV2 + ON-TV2/53 + ON-D/53", "Coffee Maker & Espresso Machine Accessories", 11, 1149], ["BC Breville Dosing Funnel 54mm", "Matt Black", "ON-BDF/B", "Coffee Dosers", 10, 90], ["MHW Coffee Puck Screen", "53mm", "MH-PS/53", "Portafilters", 10, 19], ["BC Breville 58mm Dual Boiler/Oracle Double Spout Portafilter - Dual Black", "Default Title", "B58-DS/HBB", "Portafilters", 10, 22], ["BC Dosing Ring Black", "53mm", "ON-DR/B53", "Coffee Dosers", 10, 689], ["BC Coffee Distributor Tool Black", "58mm", "ON-D/58", "Coffee Maker & Espresso Machine Accessories", 9, 786], ["BC Single Shot Filter Basket 58mm", "Default Title", "LY-SSFB/58", "Portafilters", 8, 0], ["BC Breville 58mm Bottomless Portafilter Black/Rosewood - Limited Edition", "Default Title", "BB58-BL/HBWN", "Portafilters", 8, 68], ["BC Breville Double Spout Portafilter 54mm - Rosewood", "Default Title", "B54-DS/HRW", "Portafilters", 8, 99], ["BC Pro Milk Jug with Thermometer Sticker - Stainless Silver", "600ml", "ON-MJ/S600", "Milk Systems", 8, 69], ["BC Gravity Distributor V3 Titanium Black", "58.35mm", "BL-GDB/58", "Coffee Maker & Espresso Machine Accessories", 8, 180], ["BC Espresso Shot Mirror", "Default Title", "ZL-ESM/B", "Portafilters", 8, 92], ["BC Breville Dosing Funnel 54mm", "Silver", "ON-BDF/S", "Coffee Dosers", 8, 26], ["BC Auto-Levelling Coffee Tamper V2", "51mm", "ON-TV2/51", "Coffee Maker & Espresso Machine Accessories", 8, 190], ["BC Coffee Puck Screen", "51mm / One Only", "BL-PS/51", "Portafilters", 8, 383], ["BC Dual Coffee Distribution Tool Set", "53mm/ 54mm / Ultimate Coffee Distribution Tool Set", "LY-DD/53 + ON-PS/53 + ON-WDT/V2 + ON-DR/B53", "Coffee Maker & Espresso Machine Accessories", 8, 0], ["BC Coffee V2 Tamping Station Distributor & Tamper Set", "58mm", "TSV2 + ON-TV2/58 + ON-D/58", "Coffee Maker & Espresso Machine Accessories", 7, 639], ["Handmade Coffee Mug 350ml - Green Island", "Default Title", "LS-HM/GI", "Mugs", 7, 107], ["Loom Ceramic Cup 225ml - Set of 2", "Default Title", "YS-HCL/CB + YS-HCL/IW", "Mugs", 7, 64], ["BC Coffee Puck Screen", "53mm / Set of 2", "BL-PS/53 x 2", "Portafilters", 7, 571], ["BC Coffee Dosing Tray Scale", "ABS Walnut with RDT Spray Set", "CD-DTS/W + BC-RDTS", "Digital Scales", 7, 204], ["BC Breville Double Spout Portafilter 54mm - Dual Black", "Default Title", "B54-DS/HBB", "Portafilters", 7, 22], ["BC Coffee Cleaning Brush Blackwood", "Default Title", "BL-CBB", "Uncategorised", 7, 990], ["BC Premium Coffee Dosing Cup Black", "53mm (Breville-compatible)", "LY-DC/54", "Coffee Dosers", 7, 0], ["BC Breville 58mm Dual Boiler/Oracle Bottomless Portafilter - Black & Rosewood", "Default Title", "B58-BL/HBR", "Portafilters", 6, 47], ["BC Espresso Measuring Cup 100ml", "Silver", "BL-EMC/S", "Coffee Dosers", 6, 168], ["BC Pro Milk Jug with Thermometer Sticker - White", "350ml", "ON-MJ/W350", "Milk Systems", 6, 82], ["Handcrafted Ceramic Coffee Mug 220ml Hasi", "Mug & Saucer Set x 2", "HASI+SAUCER x 2", "Coffee & Tea Cups", 6, 37], ["BC High-Extraction Filter Basket", "54mm 18g", "BL-PB54/18", "Portafilters", 6, 80], ["BC Rotary Distribution Tool WDT", "53mm", "LY-RWDT53", "Coffee Maker & Espresso Machine Accessories", 6, 10], ["BC Pro Milk Jug with Thermometer Sticker - Stainless Silver", "900ml", "ON-MJ/S900", "Milk Systems", 6, 1], ["BC Breville 58mm Dual Boiler/Oracle Bottomless Portafilter - Blackwood", "Default Title", "B58-BL/HBW", "Portafilters", 6, 47], ["BC Pro Milk Jug with Thermometer Sticker - Stainless Silver", "350ml", "ON-MJ/S350", "Milk Systems", 6, 94], ["BC Breville Double Spout Portafilter 54mm - Blackwood", "Default Title", "B54-DS/HBW", "Portafilters", 6, 99], ["BC Sunbeam 58mm Bottomless Portafilter", "2-Ear / Rosewood", "SB2-BL/HRW", "Portafilters", 6, 83], ["BC Coffee Puck Screen", "58.35mm / Set of 2", "BL-PS/58 x 2", "Portafilters", 6, 343], ["BC E61 Double Spout Portafilter 58mm - Dual Black", "Default Title", "E61-DS/HBB", "Portafilters", 6, 22], ["BC Auto-Levelling Tamper Black/Walnut", "53.35mm", "BL-TW53", "Coffee Maker & Espresso Machine Accessories", 6, 132], ["BC High-Extraction Filter Basket", "58mm 22g", "BL-PB58/22", "Portafilters", 5, 8], ["BC Vacuum Sealed Coffee Canister Black", "400ml / Set of 2", "XH-C/400x2", "Food Storage Containers", 5, 0], ["BC Sunbeam 3 Ear Bottomless Portafilter Black/Rosewood – Limited Edition", "Default Title", "BSB58-BL/HBWN", "Portafilters", 5, 28], ["BC Coffee Dosing Tray Scale", "ABS Black", "CD-DTS/B", "Digital Scales", 5, 160], ["BC Precision DLX Filter Basket Titanium Black", "58mm", "BL-DLX58/B", "Portafilters", 5, 70], ["Ceramic Mug 400ml Seasons - Summer", "Default Title", "HM-S/S", "Mugs", 5, 6], ["BC Mahogany Tamping Station Set W1", "58mm", "BD-W1/58", "Coffee Maker & Espresso Machine Accessories", 5, 0], ["BC Breville 58mm Dual Boiler/Oracle Bottomless Portafilter - Dual Black", "Default Title", "B58-BL/HBB", "Portafilters", 5, 22], ["BC High-Extraction Filter Basket", "58mm 20g", "BL-PB58/20", "Portafilters", 5, 141], ["BC E61 Bottomless Portafilter 58mm - Black & Rosewood", "Default Title", "E61-BL/HBR", "Portafilters", 5, 16], ["BC E61 Bottomless Portafilter 58mm - Blackwood", "Default Title", "E61-BL/HBW", "Portafilters", 5, 16], ["BC Dual Coffee Distributor & Tamper", "58mm", "LY-DD/58", "Coffee Maker & Espresso Machine Accessories", 5, 20], ["BC Large Milk Jug/ Glass Rinser In-Bench", "Silver", "JR-LIB/S", "Milk Systems", 4, 13], ["Loom Ceramic Cup 225ml - Coffee Brown", "Default Title", "YS-HCL/CB", "Mugs", 4, 129], ["BC E61 58mm Bottomless Portafilter with DLX Basket Titanium Black", "Default Title", "BL-EBP/E58", "Portafilters", 4, 0], ["BC Auto-Levelling Tamper Black/Walnut", "58.35mm", "BL-TW58", "Coffee Maker & Espresso Machine Accessories", 4, 142], ["BC Precision DLX Filter Basket", "51mm", "BL-DLX51", "Portafilters", 4, 29], ["BC Small Milk Jug / Glass Rinser In-Bench", "Silver", "JR-SIB/S", "Milk Systems", 4, 3], ["BC De'Longhi 51mm Bottomless Portafilter", "3 Ears (Dedica Arte) / Black & Rosewood", "DL3-BLDA/HBR", "Portafilters", 4, 37], ["BC Double Shot Filter Basket 18g - 54mm", "Default Title", "LY-FB54/18", "Portafilters", 4, 51], ["BC Sunbeam 58mm Bottomless Portafilter", "3-Ear / Dual Black", "SB3-BL/HBB", "Portafilters", 4, 22], ["BC De'Longhi 51mm Bottomless Portafilter", "3 Ears (La Specialista) / Black & Rosewood", "DL3-BLLS/HBR", "Portafilters", 4, 81], ["BC Coffee Tamper, Distributor & Tamping Mat Set", "58mm", "ON-TMB + ON-TV2/58 + ON-D/58", "Coffee Maker & Espresso Machine Accessories", 4, 0], ["BC  Mahogany Tamping Station W1", "Default Title", "LY-TSW1", "Coffee Maker & Espresso Machine Accessories", 4, 0], ["BC De'Longhi 51mm Bottomless Portafilter", "3 Ears (Dedica Arte) / Rosewood", "DL3-BLDA/HBS", "Portafilters", 4, 37], ["BC Pro Milk Jug with Thermometer Sticker - White", "600ml", "ON-MJ/W600", "Milk Systems", 4, 72], ["BC Premium Coffee Knock Box", "Pearl White", "LY-KB/W", "Espresso Accessories", 4, 14], ["BC Precision DLX H2 Filter Basket Titanium Gold", "54mm", "BC-DLXH54/G", "Portafilters", 4, 140], ["BC Precision DLX Filter Basket Titanium Black", "54mm", "BL-DLX54/B", "Portafilters", 4, 52], ["BC Sunbeam 58mm Bottomless Portafilter", "3-Ear / Black & Rosewood", "SB3-BL/HBR", "Portafilters", 4, 111], ["BC Premium Coffee Hand Grinder V3", "Default Title", "ON-HGV3", "Coffee Grinders", 3, 76], ["BC Coffee Tamper, Distributor & Tamping Mat Set", "53mm/ 54mm", "ON-TMB + ON-TV2/53 + ON-D/53", "Coffee Maker & Espresso Machine Accessories", 3, 0], ["BC Coffee Dosing Tray Scale", "ABS Black with RDT Spray Set", "CD-DTS/B + BC-RDTS", "Digital Scales", 3, 160], ["BC E61 Bottomless Portafilter 58mm - Rosewood", "Default Title", "E61-BL/HRW", "Portafilters", 3, 16], ["BC Breville 58mm Dual Boiler/Oracle Double Spout Portafilter - Rosewood", "Default Title", "B58-DS/HRW", "Portafilters", 3, 89], ["BC De'Longhi 51mm Bottomless Portafilter", "3 Ears (La Specialista) / Blackwood", "DL3-BLLS/HBW", "Portafilters", 3, 81], ["BC Medium Milk Jug / Glass Rinser In-Bench", "Matt Black", "JR-MIB/B", "Milk Systems", 3, 3], ["BC Coffee Puck Screen", "51mm / Set of 2", "BL-ON-PS/51 x 2", "Portafilters", 3, 191], ["BC Breville 58mm Dual Boiler/Oracle Double Spout Portafilter - Blackwood", "Default Title", "B58-DS/HBW", "Portafilters", 3, 89], ["BC Gaggia 58mm Bottomless / Naked Portafilter", "Black & Rosewood", "G58-BL/HBR", "Portafilters", 3, 53], ["BC Dual Coffee Distribution Tool Set", "58mm / Ultimate Coffee Distribution Tool Set", "LY-DD/58 + ON-PS/58 + ON-WDT/V2 + ON-DR/B58", "Coffee Maker & Espresso Machine Accessories", 3, 20], ["BC Breville 58mm Dual Boiler/Oracle Double Spout Portafilter - Black & Rosewood", "Default Title", "B58-DS/HBR", "Portafilters", 3, 89], ["BC De'Longhi 51mm Bottomless Portafilter", "3 Ears (La Specialista) / Dual Black", "DL3-BLLS/HBB", "Portafilters", 3, 22], ["BC Coffee Lovers Keychain", "Coffee Tamper", "LY-KC/CT", "Coffee Maker & Espresso Machine Accessories", 3, 297], ["BC Magnetic Dosing Ring Black N1", "51mm", "BL-DRB/51", "Coffee Dosers", 3, 60], ["BC Dual Coffee Distributor & Tamper", "53mm", "LY-DD/53", "Coffee Maker & Espresso Machine Accessories", 3, 0], ["BC Coffee Tamping Station V3 Black Set", "51mm", "BDV3-51/7", "Coffee Maker & Espresso Machine Accessories", 2, 12], ["BC De'Longhi 51mm Bottomless Portafilter", "3 Ears (La Specialista) / Rosewood", "DL3-BLLS/HRW", "Portafilters", 2, 81], ["BC Sunbeam 58mm Bottomless Portafilter", "2-Ear / Blackwood", "SB2-BL/HBW", "Portafilters", 2, 83], ["BC Mahogany Tamping Station Set W1", "53mm/ 54mm", "BD-W1/53", "Coffee Maker & Espresso Machine Accessories", 2, 0], ["BC Small Milk Jug / Glass Rinser In-Bench", "Matt Black", "JR-SIB/B", "Milk Systems", 2, 12], ["BC E61 Bottomless Portafilter 58mm - Dual Black", "Default Title", "E61-BL/HBB", "Portafilters", 2, 16], ["BC Sunbeam 58mm Bottomless Portafilter", "3-Ear / Rosewood", "SB3-BL/HRW", "Portafilters", 2, 111], ["BC Sunbeam 58mm Bottomless Portafilter", "2-Ear / Black & Rosewood", "SB2-BL/HBR", "Portafilters", 2, 83], ["BC Sunbeam 58mm Bottomless Portafilter", "3-Ear / Blackwood", "SB3-BL/HBW", "Portafilters", 2, 111], ["BC Wooden Puck Screen Holder", "Puck Screen Holder Walnut", "BC-PSWH", "Portafilters", 2, 0], ["BC Coffee V2 Tamping Station Distributor & Tamper Set", "51mm", "TSV2 + ON-TV2/51 + ON-D/51", "Coffee Maker & Espresso Machine Accessories", 2, 190], ["BC Coffee Lovers Keychain", "Milk Jug", "LY-KC/MJ", "Coffee Maker & Espresso Machine Accessories", 2, 208], ["BC SMEG 50's Style 51mm Bottomless Portafilter - ECF02", "Dual Black", "DL3-BLDA/HBB", "Portafilters", 2, 22], ["Handmade Coffee Mug 350ml - Ocean Shoreline", "Default Title", "LS-HM/OS", "Mugs", 2, 289], ["BC Pro Milk Jug with Thermometer Sticker - White", "900ml", "ON-MJ/W900", "Milk Systems", 2, 3], ["BC KitchenAid 58mm Bottomless Portafilter", "Blackwood", "SB3-BL/HBW", "Portafilters", 2, 111], ["The Stack Coffee Mug 320ml - Sunrise Desert", "Default Title", "DL-SM/SD", "Mugs", 2, 391], ["BC Gravity Distributor V3 Titanium Black", "53.35mm", "BL-GDB/53", "Coffee Maker & Espresso Machine Accessories", 2, 178], ["Loom Ceramic Cup 225ml - Ivory White", "Default Title", "YS-HCL/IW", "Mugs", 2, 64], ["Celestial Stoneware Mugs 400ml - Starlight", "Default Title", "QY-CM/SL", "Mugs", 1, 267], ["BC Coffee Distributor Tool Black", "51mm", "ON-D/51", "Coffee Maker & Espresso Machine Accessories", 1, 272], ["BC Gaggia 58mm Bottomless / Naked Portafilter", "Dual Black", "G58-BL/HBB", "Portafilters", 1, 22], ["The Stack Coffee Mug 320ml - Castle", "Default Title", "DL-SM/C", "Mugs", 1, 128], ["BC Artisan Gooseneck Kettle 900ml Black", "Default Title", "POK900", "Electric Kettles", 1, 8], ["BC Coffee Puck Screen Titanium Black", "51mm", "BL-PSB/51", "Portafilters", 1, 53], ["BC De'Longhi 51mm Bottomless Portafilter", "3 Ears (Dedica Arte) / Dual Black", "DL3-BLDA/HBB", "Portafilters", 1, 22], ["BC Premium Coffee Dosing Cup Black", "51mm", "", "Coffee Dosers", 1, 3], ["BC KitchenAid 58mm Bottomless Portafilter", "Rosewood", "SB3-BL/HRW", "Portafilters", 1, 111], ["BC KitchenAid 58mm Bottomless Portafilter", "Dual Black", "SB3-BL/HBB", "Portafilters", 1, 22], ["BC Coffee Tamper, Distributor & Tamping Mat Set", "51mm", "ON-TMB + ON-TV2/51 + ON-D/51", "Coffee Maker & Espresso Machine Accessories", 1, 0], ["Handcrafted Ceramic Coffee Mug 220ml Hasi", "Mug & Saucer Set x 1", "HASI+SAUCER", "Coffee & Tea Cups", 1, 75], ["BC Precision DLX H2 Filter Basket Titanium Gold", "58mm", "BC-DLXH58/G", "Portafilters", 1, 135], ["BC Dosing Ring Black", "51mm", "ON-DR/B51", "Coffee Dosers", 1, 252], ["BC E61 Double Spout Portafilter 58mm - Blackwood", "Default Title", "E61-DS/HBW", "Portafilters", 1, 35], ["BC Gaggia 58mm Bottomless / Naked Portafilter", "Blackwood", "G58-BL/HBW", "Portafilters", 1, 53], ["BC Sunbeam 58mm Bottomless Portafilter", "2-Ear / Dual Black", "SB2-BL/HBB", "Portafilters", 1, 22], ["Celestial Stoneware Mugs 400ml - Lunar", "Default Title", "QY-CM/L", "Mugs", 1, 265], ["BC Gravity Distributor V3 Titanium Black", "51mm", "BL-GDB/51", "Coffee Maker & Espresso Machine Accessories", 1, 37], ["MHW Elf Pour Over Coffee Dripper 02", "Clear", "", "Drip Coffee Makers", 1, 7], ["BC Mahogany Tamping Station Distributor & Tamper Set W1", "58mm", "BD-W1/58", "Coffee Maker & Espresso Machine Accessories", 0, 2], ["BC Smart Coffee Scale 3.0 Mini", "Default Title", "FR-CS3MN", "Uncategorised", 0, 0], ["Handcrafted Ceramic Cup 240ml", "Sky Blue", "HC-240/SB", "Coffee & Tea Cups", 0, 0], ["BC Golden Coffee/ Tea Cup Set 200ml", "White Gold / 80ml ( Espresso Cup )", "", "Coffee & Tea Cups", 0, 1], ["BC Espresso Tamping Mat 2.0 Black", "Default Title", "TF-TMV2/B", "Uncategorised", 0, 60], ["Inventory - Portafilter Heads", "Sunbeam 2 Ears Head", "SB2-BL", "Uncategorised", 0, 83], ["BC Breville Steam Lever Handle Upgrade for Barista Pro", "Silver", "", "Espresso Accessories", 0, 31], ["BC Coffee Scoop Metal Black", "Default Title", "DS-CMS/B", "free_gift", 0, 3], ["Gift Code", "Default Title", "", "Uncategorised", 0, 0], ["BC Smart coffee scale 3.0", "Default Title", "FR-CS3", "Uncategorised", 0, 0], ["BC Pro Milk Jug with Thermometer Sticker - Black", "900ml", "ON-MJ/B900", "Milk Systems", 0, 0], ["BC SMEG 50's Style 51mm Bottomless Portafilter - ECF02", "Rosewood", "DL3-BLDA/HRW", "Portafilters", 0, 37], ["TEST - BC Tamping Station V1 Distributor & Tamper Set", "58mm", "", "Coffee Maker & Espresso Machine Accessories", 0, 2], ["Inventory - Portafilter Handles", "Black/Black", "HBB", "Uncategorised", 0, 22], ["Bincoo Cold Brew Coffee Maker Tritan 600ml", "Default Title", "BC-CB600", "Drip Coffee Makers", 0, 0], ["The Stack Coffee Mug 320ml - Midnight Desert", "Default Title", "DL-SM/MD", "Mugs", 0, 116], ["Handmade Coffee Mug 350ml - Red Maple", "Default Title", "LS-HM/RD", "Mugs", 0, 110], ["BC Pour Over Coffee Glass Server - GX5", "02 - 500ml", "CS-GX5", "Coffee Servers", 0, 0], ["Pour Over Coffee Stand Rosewood & Brass Set", "Default Title", "POSS", "Drip Coffee Makers", 0, 0], ["BC Espresso Shot Glass Double-Spouted Wood", "Default Title", "ON-EGW", "Coffee Dosers", 0, 1], ["BC Golden Coffee/ Tea Cup Set 200ml", "White Gold / 200ml", "", "Coffee & Tea Cups", 0, 10], ["Inventory - Portafilter Heads", "Breville 54mm Double Spout Head", "B54-DS", "Uncategorised", 0, 99], ["Handcrafted Coffee Mug 350ml - Day & Night Set", "Default Title", "QF-DN/D+QF-DN/N", "Mugs", 0, 0], ["BC Dual Coffee Distributor & Tamper", "51mm", "LY-DD/51", "Coffee Maker & Espresso Machine Accessories", 0, 0], ["BC Coffee Tamping Station V1", "Default Title", "ON-TSV1", "Coffee Maker & Espresso Machine Accessories", 0, 2], ["BC High-Extraction Filter Basket", "51mm 18g", "BL-PB51/18", "Portafilters", 0, 11], ["BC Breville Steam Lever Handle Upgrade for Barista Pro", "Black", "", "Espresso Accessories", 0, 20], ["BC Coffee Walnut Top Press Tamper, Distributor & Tamping Mat Set", "54mm", "BCS-WM/54", "Coffee Maker & Espresso Machine Accessories", 0, 0], ["Handcrafted Ceramic Coffee Mug 220ml Hasi", "Saucer Only", "SAUCER", "Coffee & Tea Cups", 0, 101], ["Inventory - Portafilter Handles", "Rosewood", "HRW", "Uncategorised", 0, 231], ["BC  Mahogany Tamping Station & Knock Box Set W2", "54mm", "BD-W2/53", "Coffee Maker & Espresso Machine Accessories", 0, 0], ["Cancelled - BC De'Longhi Bottomless Portafilter Black/Rosewood", "Default Title", "BDL51-BL/HBWN", "Uncategorised", 0, 0], ["BC Self-Levelling Coffee Tamper V3 Black", "51mm", "BL-CTBV3/51", "Coffee Maker & Espresso Machine Accessories", 0, 12], ["BC De'Longhi 51mm Bottomless Portafilter", "3 Ears (Dedica Arte) / Blackwood", "DL3-BLDA/HBW", "Portafilters", 0, 37], ["BC Cold Brew Coffee Maker Tritan 600ml", "Default Title", "GY-CB600", "Uncategorised", 0, 0], ["BC Coffee Shot Glass Double-Spouted", "Default Title", "ESG", "Coffee Dosers", 0, 0], ["BC  Mahogany Tamping Station & Knock Box Set W2", "53mm/ 54mm", "BD-W2/53", "Coffee Maker & Espresso Machine Accessories", 0, 0], ["Pour Over Coffee Stand Natural Wood", "Default Title", "POS-BCW", "Drip Coffee Makers", 0, 0], ["BC Precision DLX H2 Filter Basket Titanium Gold", "51mm", "BC-DLXH51/G", "Portafilters", 0, 60], ["BC Dual Coffee Distribution Tool Set", "53mm/ 54mm / Distribution Tool Set + BC Tamping Mat", "", "Coffee Maker & Espresso Machine Accessories", 0, 0], ["TEST - BC Tamping Station V1 Distributor & Tamper Set", "51mm", "", "Coffee Maker & Espresso Machine Accessories", 0, 2], ["Inventory - Portafilter Handles", "Blackwood", "HBW", "Uncategorised", 0, 182], ["V60 Pour Over Coffee Filter Papers 2 Cup", "100pcs", "FP100", "Coffee Filters", 0, 0], ["BC Vacuum Sealed Coffee Canister Black", "800ml / Set of 2", "XH-C/800x2", "Food Storage Containers", 0, 0], ["BC Over-Cup Filter Coffee Bag", "Default Title", "BC-FB", "Coffee Dosers", 0, 3], ["BC KitchenAid 58mm Bottomless Portafilter", "Black & Rosewood", "SB3-BL/HBR", "Portafilters", 0, 111], ["BC E61 Double Spout Portafilter 58mm - Black & Rosewood", "Default Title", "E61-DS/HBR", "Portafilters", 0, 35], ["BC Dual Coffee Distribution Tool Set", "51mm / Ultimate Coffee Distribution Tool Set", "LY-DD/51 + ON-PS/51 + ON-WDT/V2 + ON-DR/B51", "Coffee Maker & Espresso Machine Accessories", 0, 0], ["BC Dosing Cup Black 58mm", "Default Title", "BL-DC/B58", "Uncategorised", 0, 0], ["BC SMEG 50's Style 51mm Bottomless Portafilter - ECF02", "Blackwood", "DL3-BLDA/HBW", "Portafilters", 0, 37], ["BC Gravity Distributor Walnut Top", "58mm", "ON-GDW58", "Coffee Maker & Espresso Machine Accessories", 0, 0], ["BC  Mahogany Tamping Station & Knock Box Set W2", "51mm", "BD-W2/51", "Coffee Maker & Espresso Machine Accessories", 0, 0], ["BC Portafilter Tamping Stand", "Default Title", "BL-PTS/B", "Uncategorised", 0, 0], ["Pour Over Set Filter Coffee Kit", "Default Title", "POS1", "Drip Coffee Makers", 0, 4], ["BC Coffee Extract Chilling Rock", "Default Title", "ECR", "Coffee Maker & Espresso Machine Accessories", 0, 0], ["TEST - BC Tamping Station V1 Distributor & Tamper Set", "54mm", "", "Coffee Maker & Espresso Machine Accessories", 0, 2], ["BC E61 58mm Bottomless Portafilter Black/Rosewood", "Default Title", "BE61-BL/HBWN", "Uncategorised", 0, 0], ["BC Coffee Distributor Walnut Top", "58mm", "ON-DW/58", "Coffee Maker & Espresso Machine Accessories", 0, 0], ["BC E61 Double Spout Portafilter 58mm - Rosewood", "Default Title", "E61-DS/HRW", "Portafilters", 0, 35], ["BC Pour Over Coffee Stand Sapele wood & Brass", "Default Title", "", "Drip Coffee Makers", 0, 0], ["BC Vacuum Sealed Coffee Canister 900ml", "Single", "", "Food Storage Containers", 0, 0], ["BC Mahogany Tamping Station W3", "Default Title", "BL-TSW3/WN", "Coffee Maker & Espresso Machine Accessories", 0, 0], ["BC Barista Coffee Vacuum Cleaner", "Default Title", "SL-VC/B", "Uncategorised", 0, 0], ["BC Gravity Distributor Walnut", "58.35mm", "BL-GDW/58", "Coffee Maker & Espresso Machine Accessories", 0, 0], ["BC Rotary Distribution Tool WDT", "58mm", "LY-RWDT58", "Coffee Maker & Espresso Machine Accessories", 0, 0], ["Inventory - Portafilter Heads", "E61 Bottomless Head", "E61-BL", "Uncategorised", 0, 16], ["Inventory - Portafilter Heads", "Breville 58mm Double Spout Head", "B58-DS", "Uncategorised", 0, 89], ["Ceramic Mug 400ml Seasons", "Set of 3 ( Summer/Winter/Autumn)", "HM-S/S+HM-S/W+HM-S/A", "Mugs", 0, 27], ["BC Vacuum Sealed Coffee Canister 1200ml", "Pack of Two", "", "Food Storage Containers", 0, 0], ["BC Airtight Vacuum Canister Black 1000ml", "Default Title", "EL-VC/B1000", "Uncategorised", 0, 0], ["Coffee Bean Tubes Set 22g", "12 Tubes Set", "ON-BT/12", "Coffee Dosers", 0, 0], ["BC Cold Brew Coffee Maker 1.2L", "Default Title", "", "Drip Coffee Makers", 0, 0], ["BC Gravity Distributor Walnut", "51mm", "BL-GDW/51", "Coffee Maker & Espresso Machine Accessories", 0, 0], ["Inventory - Portafilter Heads", "Breville 58mm Bottomless Head", "B58-BL", "Uncategorised", 0, 47], ["Inventory - Portafilter Handles", "Black/Rosewood", "HBR", "Uncategorised", 0, 236], ["Inventory - Portafilter Heads", "Breville 54mm Bottomless Head", "B54-BL", "Uncategorised", 0, 150], ["BC Coffee Filter Drip Bags", "Default Title", "ZJ-DB/20", "Uncategorised", 0, 0], ["BC Coffee Tamping Station V1 Ultimate Set", "51mm", "USV1-51", "Coffee Maker & Espresso Machine Accessories", 0, 2], ["Inventory - Portafilter Heads", "Gaggia 58mm Head", "G58-BL", "Uncategorised", 0, 53], ["BC Mahogany Tamping Station Set W1", "51mm", "BD-W1/51", "Coffee Maker & Espresso Machine Accessories", 0, 0], ["BC Coffee Walnut Top Press Tamper, Distributor & Tamping Mat Set", "58mm", "BCS-WM/58", "Coffee Maker & Espresso Machine Accessories", 0, 0], ["BC Self-Levelling Coffee Press Tamper Walnut", "58.35mm", "LY-PTW/58", "Coffee Maker & Espresso Machine Accessories", 0, 0], ["Ceramic Mug 400ml Seasons", "Summer", "HM-S/S", "Mugs", 0, 41], ["Inventory - Portafilter Heads", "Delonghi 2 Ears", "DL2-BL", "Uncategorised", 0, 0], ["BC Jug Rinser Medium Black", "Default Title", "BL-MJR/B", "Uncategorised", 0, 0], ["Ceramic Coffee Cup Glaze 220ml - Forest", "Set of Two", "DHBL-FM-2", "Mugs", 0, 0], ["Ceramic Mug 400ml Seasons - Winter", "Default Title", "HM-S/W", "Mugs", 0, 0], ["BC Mahogany Tamping Station & Knock Box W2", "Default Title", "BL-TSW2", "Coffee Maker & Espresso Machine Accessories", 0, 0], ["TIMEMORE BLACK MIRROR BASIC Plus 2.0", "Default Title", "TM-BM2", "Digital Scales", 0, 0], ["BC SMEG 50's Style 51mm Bottomless Portafilter - ECF02", "Black & Rosewood", "DL3-BLDA/HBR", "Portafilters", 0, 37], ["BC Vacuum Sealed Coffee Canister 1200ml", "Single", "", "Food Storage Containers", 0, 0], ["Bincoo Coffee Knock Box Black", "Default Title", "BC-KB", "Coffee Maker & Espresso Machine Accessories", 0, 0], ["BC Coffee Tamping Station R1", "Default Title", "", "Coffee Maker & Espresso Machine Accessories", 0, 0], ["BC E61 58mm Bottomless Portafilter Black/Walnut - Limited Edition", "Default Title", "BE58-BL/HBWN", "Uncategorised", 0, 0], ["BC Jug Rinser Medium Silver", "Default Title", "BL-MJR/S", "Uncategorised", 0, 0], ["BC Vacuum Sealed Coffee Canister 900ml", "Pack of Four", "", "Food Storage Containers", 0, 0], ["Inventory - Portafilter Heads", "Sunbeam 3 Ears Head", "SB3-BL", "Uncategorised", 0, 111], ["BC Coffee Tamping Station V1 Ultimate Set", "58mm", "USV1-58", "Coffee Maker & Espresso Machine Accessories", 0, 2], ["BC Breville Double Spout Portafilter 54mm - Black & Rosewood", "Default Title", "B54-DS/HBR", "Portafilters", 0, 99], ["Inventory - Portafilter Heads", "Delonghi 3 ears (Dedica Arte)", "DL3-BLDA", "Uncategorised", 0, 37], ["BC Gravity Distributor Walnut Top", "53mm", "ON-GDW53", "Coffee Maker & Espresso Machine Accessories", 0, 1], ["The Stack Coffee Mug 320ml - Set of 3", "Default Title", "DL-SM/SD + DL-SM/MD + DL-SM/C", "Coffee & Tea Cups", 0, 38], ["BC Mahogany Tamping Station Distributor & Tamper Set W1", "53mm", "BD-W1/53", "Coffee Maker & Espresso Machine Accessories", 0, 0], ["Ceramic Coffee Cup Glaze 220ml - Forest", "Single Forest Cup", "DHBL-FM-1", "Mugs", 0, 0], ["BC Dual Coffee Distribution Tool Set", "51mm / Distribution Tool Set + BC Tamping Mat", "", "Coffee Maker & Espresso Machine Accessories", 0, 0], ["Ceramic Mug 400ml Seasons", "Autumn", "HM-S/A", "Mugs", 0, 27], ["BC Glass Coffee Dripper with Wooden Ring", "Default Title", "", "Drip Coffee Makers", 0, 2], ["BC Gaggia 58mm Bottomless / Naked Portafilter", "Rosewood", "G58-BL/HRW", "Portafilters", 0, 53], ["BC Milk Jug Rinser Bench Top Black", "Medium", "JR-IBB/M", "Uncategorised", 0, 0], ["BC Self-Levelling Coffee Press Tamper Walnut", "53mm", "LY-PTW/53", "Coffee Maker & Espresso Machine Accessories", 0, 0], ["BC  Mahogany Tamping Station & Knock Box Set W2", "58mm", "BD-W2/58", "Coffee Maker & Espresso Machine Accessories", 0, 13], ["BC Jug Rinser Small Silver", "Default Title", "BL-SJR/S", "Uncategorised", 0, 0], ["BC Jug Rinser Sprint Jet Metal", "Default Title", "BL-SJM", "Uncategorised", 0, 0], ["BC Medium Milk Jug / Glass Rinser In-Bench", "Silver", "JR-MIB/S", "Milk Systems", 0, 3], ["BC Jug Rinser Spinjet Metal Parts Replacement", "Default Title", "", "Milk Systems", 0, 10], ["BC Gravity Distributor Walnut", "53.35mm", "BL-GDW/53", "Coffee Maker & Espresso Machine Accessories", 0, 0], ["BC Vacuum Sealed Coffee Canister Black", "800ml / One Only", "XH-C/800", "Food Storage Containers", 0, 0], ["BC Jug Rinser Small Black", "Default Title", "BL-SJR/B", "Uncategorised", 0, 0], ["Inventory - Portafilter Heads", "Delonghi 3 ears (La Specialista)", "DL3-BLLS", "Uncategorised", 0, 81], ["BC Coffee Distributor Walnut Top", "53mm", "ON-DW/53", "Coffee Maker & Espresso Machine Accessories", 0, 0], ["Handcrafted Coffee Mug 350ml - Day", "Default Title", "QF-DN/D", "Mugs", 0, 0], ["Ceramic Mug 400ml Seasons", "Winter", "HM-S/W", "Mugs", 0, 54], ["Handcrafted Coffee Mug 350ml - Night", "Default Title", "QF-DN/N", "Mugs", 0, 0], ["Inventory - Portafilter Heads", "E61 Double Spout Head", "E61-DS", "Uncategorised", 0, 35], ["Espresso Shot Glass", "Default Title", "ON-EGW", "free_gift", 0, 0], ["BC Dual Coffee Distribution Tool Set", "58mm / Distribution Tool Set + BC Tamping Mat", "", "Coffee Maker & Espresso Machine Accessories", 0, 0], ["BC Breville Dosing Cup Black 54mm", "Default Title", "BL-BDC/B54", "Uncategorised", 0, 0], ["BC Vacuum Sealed Coffee Canister 900ml", "Pack of Two", "", "Food Storage Containers", 0, 0], ["BC Airtight Vacuum Canister Black 1600ml", "Default Title", "EL-VC/B1600", "Food Storage Containers", 0, 0], ["BC Coffee Tamping Station V1 Ultimate Set", "54mm", "USV1-54", "Coffee Maker & Espresso Machine Accessories", 0, 2], ["Inventory - Portafilter Handles", "Myra", "HMR", "Uncategorised", 0, 0], ["BC Large Milk Jug/ Glass Rinser In-Bench", "Matt Black", "JR-LIB/B", "Milk Systems", 0, 0], ["BC E61 58mm Bottomless Portafilter Black/Walnut - Limited Edition", "Portafilter + Tamper", "BE58-BL/HBWN + BL-TW/58", "Uncategorised", 0, 0], ["BC Coffee Scoop Metal Black", "Coffee Tamper", "", "free_gift", 0, 0], ["Inventory - Portafilter Handles", "Black Silicone", "HBS", "Uncategorised", 0, 0], ["BC Coffee Scoop Metal Black", "Milk Jug", "", "free_gift", 0, 0]]</script>
+<script id="J-bun"    type="application/json">[{"id": "b2142358", "name": "BC Coffee Tamping Station V2 Ultimate Set / 53mm/ 54mm", "sku": "USV2-54-7", "sold": 133, "auto": true, "comps": [{"sku": "TSV2", "qty": 1}, {"sku": "ON-TV2/53", "qty": 1}, {"sku": "ON-D/53", "qty": 1}, {"sku": "ON-WDT/V2", "qty": 1}, {"sku": "BL-PS/53", "qty": 1}, {"sku": "ON-DR/B53", "qty": 1}, {"sku": "BC-CB", "qty": 1}]}, {"id": "b1567399", "name": "BC Coffee Tamping Station V2 Ultimate Set / 58mm", "sku": "USV2-58-7", "sold": 72, "auto": true, "comps": [{"sku": "TSV2", "qty": 1}, {"sku": "ON-D/58", "qty": 1}, {"sku": "ON-TV2/58", "qty": 1}, {"sku": "BL-PS/58", "qty": 1}, {"sku": "ON-DR/B58", "qty": 1}, {"sku": "BC-CB", "qty": 1}, {"sku": "ON-WDT/V2", "qty": 1}]}, {"id": "b279571", "name": "BC Vacuum Sealed Coffee Canister Black / 1200ml / Set of 2", "sku": "XH-C/1200x2", "sold": 30, "auto": true, "comps": [{"sku": "XH-C/1200", "qty": 2}]}, {"id": "b9488622", "name": "The Stack Coffee Mug 320ml - Set of 3", "sku": "DL-SM/SD + DL-SM/MD + DL-SM/C", "sold": 30, "auto": true, "comps": [{"sku": "DL-SM/SD", "qty": 1}, {"sku": "DL-SM/MD", "qty": 1}, {"sku": "DL-SM/C", "qty": 1}]}, {"id": "b5628292", "name": "BC Breville Bottomless Portafilter 54mm - Dual Black", "sku": "B54-BL//HBB", "sold": 23, "auto": true, "comps": [{"sku": "B54-BL", "qty": 1}, {"sku": "HBB", "qty": 1}]}, {"id": "b4781076", "name": "Handmade Coffee Mug 350ml - Set of 3", "sku": "LS-HM/OS + LS-HM/RD + LS-HM/GI", "sold": 22, "auto": true, "comps": [{"sku": "LS-HM/OS", "qty": 1}, {"sku": "LS-HM/RD", "qty": 1}, {"sku": "LS-HM/GI", "qty": 1}]}, {"id": "b3991116", "name": "BC Coffee Tamping Station V3 Black Set / 53mm/ 54mm", "sku": "BDV3-54/7", "sold": 21, "auto": true, "comps": [{"sku": "TSV2", "qty": 1}, {"sku": "BL-CTBV3/53", "qty": 1}, {"sku": "BL-GDB/53", "qty": 1}, {"sku": "ON-DR/B53", "qty": 1}, {"sku": "BC-CB", "qty": 1}, {"sku": "ON-WDT/V2", "qty": 1}, {"sku": "BL-PSB/53", "qty": 1}]}, {"id": "b4490280", "name": "BC Breville Bottomless Portafilter 54mm - Black & Rosewood", "sku": "B54-BL//HBR", "sold": 20, "auto": true, "comps": [{"sku": "B54-BL", "qty": 1}, {"sku": "HBR", "qty": 1}]}, {"id": "b6245903", "name": "BC Breville 58mm Dual Boiler/Oracle Bottomless Portafilter - Rosewood", "sku": "B58-BL/HRW", "sold": 16, "auto": true, "comps": [{"sku": "B58-BL", "qty": 1}, {"sku": "HRW", "qty": 1}]}, {"id": "b6721991", "name": "BC Coffee Tamping Station V3 Black Set / 58mm", "sku": "BDV3-58/7", "sold": 13, "auto": true, "comps": [{"sku": "TSV2", "qty": 1}, {"sku": "ON-DR/B58", "qty": 1}, {"sku": "BL-PS/58", "qty": 1}, {"sku": "BL-GDB/58", "qty": 1}, {"sku": "BL-CTBV3/58", "qty": 1}, {"sku": "BC-CB", "qty": 1}, {"sku": "ON-WDT/V2", "qty": 1}]}, {"id": "b3077894", "name": "Celestial Stoneware Mugs 400ml - Set of 2", "sku": "QY-CM/SL+QY-CM/L", "sold": 13, "auto": true, "comps": [{"sku": "QY-CM/SL", "qty": 1}, {"sku": "QY-CM/L", "qty": 1}]}, {"id": "b9134799", "name": "BC Coffee Tamping Station V2 Ultimate Set / 51mm", "sku": "USV2-51-7", "sold": 11, "auto": true, "comps": [{"sku": "TSV2", "qty": 1}, {"sku": "ON-TV2/51", "qty": 1}, {"sku": "ON-D/51", "qty": 1}, {"sku": "ON-DR/B51", "qty": 1}, {"sku": "BL-PS/51", "qty": 1}, {"sku": "ON-WDT/V2", "qty": 1}, {"sku": "BC-CB", "qty": 1}]}, {"id": "b4595095", "name": "BC Coffee V2 Tamping Station Distributor & Tamper Set / 53mm/ 54mm", "sku": "TSV2 + ON-TV2/53 + ON-D/53", "sold": 11, "auto": true, "comps": [{"sku": "TSV2", "qty": 1}, {"sku": "ON-TV2/53", "qty": 1}, {"sku": "ON-D/53", "qty": 1}]}, {"id": "b1470851", "name": "BC Breville 58mm Dual Boiler/Oracle Double Spout Portafilter - Dual Black", "sku": "B58-DS/HBB", "sold": 10, "auto": true, "comps": [{"sku": "B58-DS", "qty": 1}, {"sku": "HBB", "qty": 1}]}, {"id": "b746044", "name": "BC Breville Double Spout Portafilter 54mm - Rosewood", "sku": "B54-DS/HRW", "sold": 8, "auto": true, "comps": [{"sku": "B54-DS", "qty": 1}, {"sku": "HRW", "qty": 1}]}, {"id": "b2022505", "name": "BC Dual Coffee Distribution Tool Set / 53mm/ 54mm / Ultimate Coffee Distribution Tool Set", "sku": "LY-DD/53 + ON-PS/53 + ON-WDT/V2 + ON-DR/B53", "sold": 8, "auto": true, "comps": [{"sku": "LY-DD/53", "qty": 1}, {"sku": "ON-DR/B53", "qty": 1}, {"sku": "ON-PS/53", "qty": 1}, {"sku": "ON-WDT/V2", "qty": 1}]}, {"id": "b1528956", "name": "BC Breville Double Spout Portafilter 54mm - Dual Black", "sku": "B54-DS/HBB", "sold": 7, "auto": true, "comps": [{"sku": "B54-DS", "qty": 1}, {"sku": "HBB", "qty": 1}]}, {"id": "b7035805", "name": "BC Coffee Dosing Tray Scale / ABS Walnut with RDT Spray Set", "sku": "CD-DTS/W + BC-RDTS", "sold": 7, "auto": true, "comps": [{"sku": "CD-DTS/W", "qty": 1}, {"sku": "BC-RDTS", "qty": 1}]}, {"id": "b3468856", "name": "BC Coffee Puck Screen / 53mm / Set of 2", "sku": "BL-PS/53 x 2", "sold": 7, "auto": true, "comps": [{"sku": "BL-PS/53", "qty": 2}, {"sku": "BL-PS/51", "qty": 2}, {"sku": "BL-PS/58", "qty": 2}]}, {"id": "b8506922", "name": "Loom Ceramic Cup 225ml - Set of 2", "sku": "YS-HCL/CB + YS-HCL/IW", "sold": 7, "auto": true, "comps": [{"sku": "YS-HCL/CB", "qty": 1}, {"sku": "YS-HCL/IW", "qty": 1}]}, {"id": "b9819326", "name": "BC Coffee V2 Tamping Station Distributor & Tamper Set / 58mm", "sku": "TSV2 + ON-TV2/58 + ON-D/58", "sold": 7, "auto": true, "comps": [{"sku": "TSV2", "qty": 1}, {"sku": "ON-TV2/58", "qty": 1}, {"sku": "ON-D/58", "qty": 1}]}, {"id": "b6290471", "name": "BC Sunbeam 58mm Bottomless Portafilter / 2-Ear / Rosewood", "sku": "SB2-BL/HRW", "sold": 6, "auto": true, "comps": [{"sku": "SB2-BL", "qty": 1}, {"sku": "HRW", "qty": 1}]}, {"id": "b6849329", "name": "BC E61 Double Spout Portafilter 58mm - Dual Black", "sku": "E61-DS/HBB", "sold": 6, "auto": true, "comps": [{"sku": "E61-DS", "qty": 1}, {"sku": "HBB", "qty": 1}]}, {"id": "b4734893", "name": "BC Coffee Puck Screen / 58.35mm / Set of 2", "sku": "BL-PS/58 x 2", "sold": 6, "auto": true, "comps": [{"sku": "BL-PS/53", "qty": 2}, {"sku": "BL-PS/51", "qty": 2}, {"sku": "BL-PS/58", "qty": 2}]}, {"id": "b755819", "name": "BC Breville Double Spout Portafilter 54mm - Blackwood", "sku": "B54-DS/HBW", "sold": 6, "auto": true, "comps": [{"sku": "B54-DS", "qty": 1}, {"sku": "HBW", "qty": 1}]}, {"id": "b4581563", "name": "Handcrafted Ceramic Coffee Mug 220ml Hasi / Mug & Saucer Set x 2", "sku": "HASI+SAUCER x 2", "sold": 6, "auto": true, "comps": [{"sku": "HASI", "qty": 1}, {"sku": "SAUCER x 2", "qty": 1}]}, {"id": "b1926705", "name": "BC Breville 58mm Dual Boiler/Oracle Bottomless Portafilter - Black & Rosewood", "sku": "B58-BL/HBR", "sold": 6, "auto": true, "comps": [{"sku": "B58-BL", "qty": 1}, {"sku": "HBR", "qty": 1}]}, {"id": "b2709346", "name": "BC Breville 58mm Dual Boiler/Oracle Bottomless Portafilter - Blackwood", "sku": "B58-BL/HBW", "sold": 6, "auto": true, "comps": [{"sku": "B58-BL", "qty": 1}, {"sku": "HBW", "qty": 1}]}, {"id": "b8106779", "name": "BC Mahogany Tamping Station Distributor & Tamper Set W1 / 58mm", "sku": "BD-W1/58", "sold": 5, "auto": true, "comps": [{"sku": "LY-TSW1", "qty": 1}, {"sku": "ON-TV2/58", "qty": 1}, {"sku": "ON-D/58", "qty": 1}, {"sku": "ON-WDT/V2", "qty": 1}, {"sku": "BL-PS/58", "qty": 1}, {"sku": "ON-DR/B58", "qty": 1}, {"sku": "BC-CB", "qty": 1}]}, {"id": "b8979767", "name": "BC E61 Bottomless Portafilter 58mm - Black & Rosewood", "sku": "E61-BL/HBR", "sold": 5, "auto": true, "comps": [{"sku": "E61-BL", "qty": 1}, {"sku": "HBR", "qty": 1}]}, {"id": "b2618232", "name": "BC Breville 58mm Dual Boiler/Oracle Bottomless Portafilter - Dual Black", "sku": "B58-BL/HBB", "sold": 5, "auto": true, "comps": [{"sku": "B58-BL", "qty": 1}, {"sku": "HBB", "qty": 1}]}, {"id": "b9158957", "name": "BC KitchenAid 58mm Bottomless Portafilter / Dual Black", "sku": "SB3-BL/HBB", "sold": 5, "auto": true, "comps": [{"sku": "SB3-BL", "qty": 1}, {"sku": "HBB", "qty": 1}]}, {"id": "b3655597", "name": "BC Vacuum Sealed Coffee Canister Black / 400ml / Set of 2", "sku": "XH-C/400x2", "sold": 5, "auto": true, "comps": [{"sku": "XH-C/400", "qty": 2}]}, {"id": "b6541552", "name": "BC E61 Bottomless Portafilter 58mm - Blackwood", "sku": "E61-BL/HBW", "sold": 5, "auto": true, "comps": [{"sku": "E61-BL", "qty": 1}, {"sku": "HBW", "qty": 1}]}, {"id": "b9220441", "name": "BC De'Longhi 51mm Bottomless Portafilter / 3 Ears (Dedica Arte) / Black & Rosewood", "sku": "DL3-BLDA/HBR", "sold": 4, "auto": true, "comps": [{"sku": "DL3-BLDA", "qty": 1}, {"sku": "HBR", "qty": 1}]}, {"id": "b372054", "name": "BC Coffee Tamper, Distributor & Tamping Mat Set / 58mm", "sku": "ON-TMB + ON-TV2/58 + ON-D/58", "sold": 4, "auto": true, "comps": [{"sku": "ON-TMB", "qty": 1}, {"sku": "ON-TV2/58", "qty": 1}, {"sku": "ON-D/58", "qty": 1}]}, {"id": "b5369129", "name": "BC KitchenAid 58mm Bottomless Portafilter / Black & Rosewood", "sku": "SB3-BL/HBR", "sold": 4, "auto": true, "comps": [{"sku": "SB3-BL", "qty": 1}, {"sku": "HBR", "qty": 1}]}, {"id": "b450921", "name": "BC Sunbeam 58mm Bottomless Portafilter / 3-Ear / Blackwood", "sku": "SB3-BL/HBW", "sold": 4, "auto": true, "comps": [{"sku": "SB3-BL", "qty": 1}, {"sku": "HBW", "qty": 1}]}, {"id": "b4748635", "name": "BC De'Longhi 51mm Bottomless Portafilter / 3 Ears (La Specialista) / Black & Rosewood", "sku": "DL3-BLLS/HBR", "sold": 4, "auto": true, "comps": [{"sku": "DL3-BLLS", "qty": 1}, {"sku": "HBR", "qty": 1}]}, {"id": "b1198861", "name": "BC De'Longhi 51mm Bottomless Portafilter / 3 Ears (Dedica Arte) / Rosewood", "sku": "DL3-BLDA/HBS", "sold": 4, "auto": true, "comps": [{"sku": "DL3-BLDA", "qty": 1}, {"sku": "HBS", "qty": 1}]}, {"id": "b5596900", "name": "BC SMEG 50's Style 51mm Bottomless Portafilter - ECF02 / Dual Black", "sku": "DL3-BLDA/HBB", "sold": 3, "auto": true, "comps": [{"sku": "DL3-BLDA", "qty": 1}, {"sku": "HBB", "qty": 1}]}, {"id": "b8757600", "name": "BC Coffee Dosing Tray Scale / ABS Black with RDT Spray Set", "sku": "CD-DTS/B + BC-RDTS", "sold": 3, "auto": true, "comps": [{"sku": "CD-DTS/B", "qty": 1}, {"sku": "BC-RDTS", "qty": 1}]}, {"id": "b8374103", "name": "BC Gaggia 58mm Bottomless / Naked Portafilter / Black & Rosewood", "sku": "G58-BL/HBR", "sold": 3, "auto": true, "comps": [{"sku": "G58-BL", "qty": 1}, {"sku": "HBR", "qty": 1}]}, {"id": "b7318000", "name": "BC Breville 58mm Dual Boiler/Oracle Double Spout Portafilter - Blackwood", "sku": "B58-DS/HBW", "sold": 3, "auto": true, "comps": [{"sku": "B58-DS", "qty": 1}, {"sku": "HBW", "qty": 1}]}, {"id": "b3974270", "name": "BC Coffee Puck Screen / 51mm / Set of 2", "sku": "BL-ON-PS/51 x 2", "sold": 3, "auto": true, "comps": [{"sku": "BL-PS/53", "qty": 2}, {"sku": "BL-PS/51", "qty": 2}, {"sku": "BL-PS/58", "qty": 2}]}, {"id": "b3584383", "name": "BC Dual Coffee Distribution Tool Set / 58mm / Ultimate Coffee Distribution Tool Set", "sku": "LY-DD/58 + ON-PS/58 + ON-WDT/V2 + ON-DR/B58", "sold": 3, "auto": true, "comps": [{"sku": "LY-DD/58", "qty": 1}, {"sku": "ON-WDT/V2", "qty": 1}, {"sku": "ON-DR/B58", "qty": 1}, {"sku": "ON-PS/58", "qty": 1}]}, {"id": "b9257241", "name": "BC Breville 58mm Dual Boiler/Oracle Double Spout Portafilter - Black & Rosewood", "sku": "B58-DS/HBR", "sold": 3, "auto": true, "comps": [{"sku": "B58-DS", "qty": 1}, {"sku": "HBR", "qty": 1}]}, {"id": "b5688638", "name": "BC Coffee Tamper, Distributor & Tamping Mat Set / 53mm/ 54mm", "sku": "ON-TMB + ON-TV2/53 + ON-D/53", "sold": 3, "auto": true, "comps": [{"sku": "ON-TMB", "qty": 1}, {"sku": "ON-TV2/53", "qty": 1}, {"sku": "ON-D/53", "qty": 1}]}, {"id": "b7651488", "name": "BC E61 Bottomless Portafilter 58mm - Rosewood", "sku": "E61-BL/HRW", "sold": 3, "auto": true, "comps": [{"sku": "E61-BL", "qty": 1}, {"sku": "HRW", "qty": 1}]}, {"id": "b9084419", "name": "BC KitchenAid 58mm Bottomless Portafilter / Rosewood", "sku": "SB3-BL/HRW", "sold": 3, "auto": true, "comps": [{"sku": "SB3-BL", "qty": 1}, {"sku": "HRW", "qty": 1}]}, {"id": "b4858344", "name": "BC Breville 58mm Dual Boiler/Oracle Double Spout Portafilter - Rosewood", "sku": "B58-DS/HRW", "sold": 3, "auto": true, "comps": [{"sku": "B58-DS", "qty": 1}, {"sku": "HRW", "qty": 1}]}, {"id": "b5126504", "name": "BC De'Longhi 51mm Bottomless Portafilter / 3 Ears (La Specialista) / Dual Black", "sku": "DL3-BLLS/HBB", "sold": 3, "auto": true, "comps": [{"sku": "DL3-BLLS", "qty": 1}, {"sku": "HBB", "qty": 1}]}, {"id": "b8113534", "name": "BC De'Longhi 51mm Bottomless Portafilter / 3 Ears (La Specialista) / Blackwood", "sku": "DL3-BLLS/HBW", "sold": 3, "auto": true, "comps": [{"sku": "DL3-BLLS", "qty": 1}, {"sku": "HBW", "qty": 1}]}, {"id": "b6576517", "name": "BC Coffee Tamping Station V3 Black Set / 51mm", "sku": "BDV3-51/7", "sold": 2, "auto": true, "comps": [{"sku": "TSV2", "qty": 1}, {"sku": "BL-CTBV3/51", "qty": 1}, {"sku": "BL-GDB/51", "qty": 1}, {"sku": "ON-DR/B51", "qty": 1}, {"sku": "BC-CB", "qty": 1}, {"sku": "ON-WDT/V2", "qty": 1}, {"sku": "BL-PSB/51", "qty": 1}]}, {"id": "b3264634", "name": "BC Coffee V2 Tamping Station Distributor & Tamper Set / 51mm", "sku": "TSV2 + ON-TV2/51 + ON-D/51", "sold": 2, "auto": true, "comps": [{"sku": "TSV2", "qty": 1}, {"sku": "ON-TV2/51", "qty": 1}, {"sku": "ON-D/51", "qty": 1}]}, {"id": "b7635120", "name": "BC Sunbeam 58mm Bottomless Portafilter / 2-Ear / Black & Rosewood", "sku": "SB2-BL/HBR", "sold": 2, "auto": true, "comps": [{"sku": "SB2-BL", "qty": 1}, {"sku": "HBR", "qty": 1}]}, {"id": "b1246186", "name": "BC E61 Bottomless Portafilter 58mm - Dual Black", "sku": "E61-BL/HBB", "sold": 2, "auto": true, "comps": [{"sku": "E61-BL", "qty": 1}, {"sku": "HBB", "qty": 1}]}, {"id": "b8620436", "name": "BC Mahogany Tamping Station Distributor & Tamper Set W1 / 53mm", "sku": "BD-W1/53", "sold": 2, "auto": true, "comps": [{"sku": "LY-TSW1", "qty": 1}, {"sku": "ON-TV2/53", "qty": 1}, {"sku": "ON-D/53", "qty": 1}, {"sku": "ON-DR/B53", "qty": 1}, {"sku": "BL-PS/53", "qty": 1}, {"sku": "BC-CB", "qty": 1}, {"sku": "ON-WDT/V2", "qty": 1}]}, {"id": "b7165764", "name": "BC Sunbeam 58mm Bottomless Portafilter / 2-Ear / Blackwood", "sku": "SB2-BL/HBW", "sold": 2, "auto": true, "comps": [{"sku": "SB2-BL", "qty": 1}, {"sku": "HBW", "qty": 1}]}, {"id": "b9759939", "name": "BC De'Longhi 51mm Bottomless Portafilter / 3 Ears (La Specialista) / Rosewood", "sku": "DL3-BLLS/HRW", "sold": 2, "auto": true, "comps": [{"sku": "DL3-BLLS", "qty": 1}, {"sku": "HRW", "qty": 1}]}, {"id": "b2666897", "name": "BC Gaggia 58mm Bottomless / Naked Portafilter / Dual Black", "sku": "G58-BL/HBB", "sold": 1, "auto": true, "comps": [{"sku": "G58-BL", "qty": 1}, {"sku": "HBB", "qty": 1}]}, {"id": "b9384566", "name": "Handcrafted Ceramic Coffee Mug 220ml Hasi / Mug & Saucer Set x 1", "sku": "HASI+SAUCER", "sold": 1, "auto": true, "comps": [{"sku": "HASI", "qty": 1}, {"sku": "SAUCER", "qty": 1}]}, {"id": "b1411874", "name": "BC Gaggia 58mm Bottomless / Naked Portafilter / Blackwood", "sku": "G58-BL/HBW", "sold": 1, "auto": true, "comps": [{"sku": "G58-BL", "qty": 1}, {"sku": "HBW", "qty": 1}]}, {"id": "b5349206", "name": "BC E61 Double Spout Portafilter 58mm - Blackwood", "sku": "E61-DS/HBW", "sold": 1, "auto": true, "comps": [{"sku": "E61-DS", "qty": 1}, {"sku": "HBW", "qty": 1}]}, {"id": "b9645738", "name": "BC Coffee Tamper, Distributor & Tamping Mat Set / 51mm", "sku": "ON-TMB + ON-TV2/51 + ON-D/51", "sold": 1, "auto": true, "comps": [{"sku": "ON-TMB", "qty": 1}, {"sku": "ON-TV2/51", "qty": 1}, {"sku": "ON-D/51", "qty": 1}]}, {"id": "b1531770", "name": "BC Sunbeam 58mm Bottomless Portafilter / 2-Ear / Dual Black", "sku": "SB2-BL/HBB", "sold": 1, "auto": true, "comps": [{"sku": "SB2-BL", "qty": 1}, {"sku": "HBB", "qty": 1}]}, {"id": "b7151246", "name": "BC  Mahogany Tamping Station & Knock Box Set W2 / 53mm/ 54mm", "sku": "BD-W2/53", "sold": 0, "auto": true, "comps": [{"sku": "BL-TSW2", "qty": 1}, {"sku": "ON-TV2/53", "qty": 1}, {"sku": "ON-D/53", "qty": 1}, {"sku": "ON-DR/B53", "qty": 1}, {"sku": "BL-PS/53", "qty": 1}, {"sku": "BC-CB", "qty": 1}, {"sku": "ON-WDT/V2", "qty": 1}]}, {"id": "b8443047", "name": "Ceramic Mug 400ml Seasons / Set of 3 ( Summer/Winter/Autumn)", "sku": "HM-S/S+HM-S/W+HM-S/A", "sold": 0, "auto": true, "comps": [{"sku": "HM-S/S", "qty": 1}, {"sku": "HM-S/W", "qty": 1}, {"sku": "HM-S/A", "qty": 1}]}, {"id": "b1617611", "name": "BC E61 Double Spout Portafilter 58mm - Rosewood", "sku": "E61-DS/HRW", "sold": 0, "auto": true, "comps": [{"sku": "E61-DS", "qty": 1}, {"sku": "HRW", "qty": 1}]}, {"id": "b6335271", "name": "BC  Mahogany Tamping Station & Knock Box Set W2 / 58mm", "sku": "BD-W2/58", "sold": 0, "auto": true, "comps": [{"sku": "BL-TSW2", "qty": 1}, {"sku": "ON-TV2/58", "qty": 1}, {"sku": "ON-D/58", "qty": 1}, {"sku": "ON-DR/B58", "qty": 1}, {"sku": "BL-PS/58", "qty": 1}, {"sku": "BC-CB", "qty": 1}, {"sku": "ON-WDT/V2", "qty": 1}]}, {"id": "b8437868", "name": "BC Coffee Tamping Station V1 Ultimate Set / 58mm", "sku": "USV1-58", "sold": 0, "auto": false, "comps": []}, {"id": "b1336504", "name": "BC Coffee Tamping Station V1 Ultimate Set / 54mm", "sku": "USV1-54", "sold": 0, "auto": false, "comps": []}, {"id": "b1956362", "name": "BC SMEG 50's Style 51mm Bottomless Portafilter - ECF02 / Rosewood", "sku": "DL3-BLDA/HRW", "sold": 0, "auto": true, "comps": [{"sku": "DL3-BLDA", "qty": 1}, {"sku": "HRW", "qty": 1}]}, {"id": "b8841468", "name": "BC Dual Coffee Distribution Tool Set / 51mm / Ultimate Coffee Distribution Tool Set", "sku": "LY-DD/51 + ON-PS/51 + ON-WDT/V2 + ON-DR/B51", "sold": 0, "auto": true, "comps": [{"sku": "LY-DD/51", "qty": 1}, {"sku": "ON-WDT/V2", "qty": 1}, {"sku": "ON-DR/B51", "qty": 1}, {"sku": "ON-PS/51", "qty": 1}]}, {"id": "b9121765", "name": "BC  Mahogany Tamping Station & Knock Box Set W2 / 51mm", "sku": "BD-W2/51", "sold": 0, "auto": true, "comps": [{"sku": "LY-TSW2", "qty": 1}, {"sku": "ON-DR/B51", "qty": 1}, {"sku": "ON-D/51", "qty": 1}, {"sku": "ON-TV2/51", "qty": 1}, {"sku": "ON-PS/51", "qty": 1}, {"sku": "BC-CB", "qty": 1}, {"sku": "ON-WDT/V2", "qty": 1}]}, {"id": "b343004", "name": "Ceramic Coffee Cup Glaze 220ml - Forest / Set of Two", "sku": "DHBL-FM-2", "sold": 0, "auto": true, "comps": [{"sku": "DHBL-FM-1", "qty": 1}]}, {"id": "b4602825", "name": "BC De'Longhi 51mm Bottomless Portafilter / 3 Ears (Dedica Arte) / Blackwood", "sku": "DL3-BLDA/HBW", "sold": 0, "auto": true, "comps": [{"sku": "DL3-BLDA", "qty": 1}, {"sku": "HBW", "qty": 1}]}, {"id": "b1676503", "name": "BC Tamping Mat Barista Ultimate Kit V2 / 51mm", "sku": "TMKV2-8/51", "sold": 0, "auto": true, "comps": [{"sku": "TF-TMV2/B", "qty": 1}, {"sku": "ON-TV2/51", "qty": 1}, {"sku": "ON-D/51", "qty": 1}, {"sku": "ON-WDT/V2", "qty": 1}, {"sku": "BL-CBB", "qty": 1}, {"sku": "BL-DRB/51", "qty": 1}, {"sku": "BL-PS/51", "qty": 1}, {"sku": "BL-PSB/51", "qty": 1}]}, {"id": "b3277208", "name": "BC Tamping Mat Barista Ultimate Kit V3 / 58mm", "sku": "TMUKV3-8/58", "sold": 0, "auto": true, "comps": [{"sku": "TF-TMV2/B", "qty": 1}, {"sku": "BL-CTBV3/58", "qty": 1}, {"sku": "BL-GDB/58", "qty": 1}, {"sku": "BL-CBB", "qty": 1}, {"sku": "BL-DRB/58", "qty": 1}, {"sku": "BL-PS/58", "qty": 1}, {"sku": "BL-PSB/58", "qty": 1}, {"sku": "ON-WDT/V2", "qty": 1}]}, {"id": "b7743301", "name": "BC Tamping Mat Barista Ultimate Kit V3 / 53mm/ 54mm", "sku": "TMUKV3-8/53", "sold": 0, "auto": true, "comps": [{"sku": "TF-TMV2/B", "qty": 1}, {"sku": "BL-DRB/53", "qty": 1}, {"sku": "BL-CTBV3/53", "qty": 1}, {"sku": "BL-GDB/53", "qty": 1}, {"sku": "BL-CBB", "qty": 1}, {"sku": "BL-PS/53", "qty": 1}, {"sku": "BL-PSB/53", "qty": 1}, {"sku": "ON-WDT/V2", "qty": 1}]}, {"id": "b9656497", "name": "BC E61 Double Spout Portafilter 58mm - Black & Rosewood", "sku": "E61-DS/HBR", "sold": 0, "auto": true, "comps": [{"sku": "E61-DS", "qty": 1}, {"sku": "HBR", "qty": 1}]}, {"id": "b4470995", "name": "BC Tamping Mat Barista Ultimate Kit V3 / 51mm", "sku": "TMUKV3-8/51", "sold": 0, "auto": true, "comps": [{"sku": "BL-CTBV3/51", "qty": 1}, {"sku": "BL-GDB/51", "qty": 1}, {"sku": "ON-WDT/V2", "qty": 1}, {"sku": "BL-PS/51", "qty": 1}, {"sku": "BL-PSB/51", "qty": 1}, {"sku": "BL-CBB", "qty": 1}, {"sku": "BL-DRB/51", "qty": 1}, {"sku": "TF-TMV2/B", "qty": 1}]}, {"id": "b5735253", "name": "BC Mahogany Tamping Station Set W1 / 51mm", "sku": "BD-W1/51", "sold": 0, "auto": true, "comps": [{"sku": "LY-TSW1", "qty": 1}, {"sku": "ON-TV2/51", "qty": 1}, {"sku": "ON-DR/B51", "qty": 1}, {"sku": "ON-D/51", "qty": 1}, {"sku": "ON-WDT/V2", "qty": 1}, {"sku": "ON-PS/51", "qty": 1}, {"sku": "BC-CB", "qty": 1}]}, {"id": "b2523788", "name": "BC Tamping Mat Barista Ultimate Kit V2 / 58mm", "sku": "TMKV2-8/58", "sold": 0, "auto": true, "comps": [{"sku": "TF-TMV2/B", "qty": 1}, {"sku": "ON-TV2/58", "qty": 1}, {"sku": "ON-D/58", "qty": 1}, {"sku": "ON-WDT/V2", "qty": 1}, {"sku": "BL-PS/58", "qty": 1}, {"sku": "BL-PSB/58", "qty": 1}, {"sku": "BL-CBB", "qty": 1}, {"sku": "BL-DRB/58", "qty": 1}]}, {"id": "b3905428", "name": "BC Tamping Mat Barista Ultimate Kit V2 / 53mm/ 54mm", "sku": "TMKV2-8/53", "sold": 0, "auto": true, "comps": [{"sku": "TF-TMV2/B", "qty": 1}, {"sku": "ON-TV2/53", "qty": 1}, {"sku": "ON-D/53", "qty": 1}, {"sku": "ON-WDT/V2", "qty": 1}, {"sku": "BL-DRB/53", "qty": 1}, {"sku": "BL-PS/53", "qty": 1}, {"sku": "BL-PSB/53", "qty": 1}, {"sku": "BL-CBB", "qty": 1}]}, {"id": "b8477338", "name": "BC Gaggia 58mm Bottomless / Naked Portafilter / Rosewood", "sku": "G58-BL/HRW", "sold": 0, "auto": true, "comps": [{"sku": "G58-BL", "qty": 1}, {"sku": "HRW", "qty": 1}]}, {"id": "b4004490", "name": "BC Coffee Tamping Station V1 Ultimate Set / 51mm", "sku": "USV1-51", "sold": 0, "auto": false, "comps": []}, {"id": "b3347975", "name": "BC Vacuum Sealed Coffee Canister Black / 800ml / Set of 2", "sku": "XH-C/800x2", "sold": 0, "auto": true, "comps": [{"sku": "XH-C/800", "qty": 2}]}, {"id": "b1824740", "name": "BC Breville Double Spout Portafilter 54mm - Black & Rosewood", "sku": "B54-DS/HBR", "sold": 0, "auto": true, "comps": [{"sku": "B54-DS", "qty": 1}, {"sku": "HBR", "qty": 1}]}, {"id": "b6374980", "name": "Pour Over Set Filter Coffee Kit", "sku": "POS1", "sold": 0, "auto": false, "comps": []}]</script>
+<script id="J-comp"   type="application/json">[["B54-BL", "Inventory - Portafilter Heads / Breville 54mm Bottomless Head"], ["B54-DS", "Inventory - Portafilter Heads / Breville 54mm Double Spout Head"], ["B58-BL", "Inventory - Portafilter Heads / Breville 58mm Bottomless Head"], ["B58-DS", "Inventory - Portafilter Heads / Breville 58mm Double Spout Head"], ["BB54-BL/HBWN", "BC Breville 54mm Bottomless Portafilter Black/Rosewood - Limited Edition"], ["BB58-BL/HBWN", "BC Breville 58mm Bottomless Portafilter Black/Rosewood - Limited Edition"], ["BC-CB", "BC Coffee Cleaning Brush"], ["BC-RDTS", "BC RDT Spray Bottle"], ["BL-CBB", "BC Coffee Cleaning Brush Blackwood"], ["BL-CTBV3/51", "BC Self-Levelling Coffee Tamper V3 Black / 51mm"], ["BL-CTBV3/53", "BC Self-Levelling Coffee Tamper V3 Black / 53.5mm"], ["BL-CTBV3/58", "BC Self-Levelling Coffee Tamper V3 Black / 58.5mm"], ["BL-DRB/51", "BC Magnetic Dosing Ring Black N1 / 51mm"], ["BL-DRB/53", "BC Magnetic Dosing Ring Black N1 / 53mm"], ["BL-DRB/58", "BC Magnetic Dosing Ring Black N1 / 58mm"], ["BL-GDB/51", "BC Gravity Distributor V3 Titanium Black / 51mm"], ["BL-GDB/53", "BC Gravity Distributor V3 Titanium Black / 53.35mm"], ["BL-GDB/58", "BC Gravity Distributor V3 Titanium Black / 58.35mm"], ["BL-PS/51", "BC Coffee Puck Screen / 51mm / One Only"], ["BL-PS/53", "BC Coffee Puck Screen / 53mm / One Only"], ["BL-PS/58", "BC Coffee Puck Screen / 58.35mm / One Only"], ["BL-PSB/51", "BC Coffee Puck Screen Titanium Black / 51mm"], ["BL-PSB/53", "BC Coffee Puck Screen Titanium Black / 53.3mm"], ["BL-PSB/58", "BC Coffee Puck Screen Titanium Black / 58.5mm"], ["BL-TSW2", "BC Mahogany Tamping Station & Knock Box W2"], ["BL-TW53", "BC Auto-Levelling Tamper Black/Walnut / 53.35mm"], ["BL-TW58", "BC Auto-Levelling Tamper Black/Walnut / 58.35mm"], ["CD-DTS/B", "BC Coffee Dosing Tray Scale / ABS Black"], ["CD-DTS/W", "BC Coffee Dosing Tray Scale / ABS Walnut"], ["DHBL-FM-1", "Ceramic Coffee Cup Glaze 220ml - Forest / Single Forest Cup"], ["DL-SM/C", "The Stack Coffee Mug 320ml - Castle"], ["DL-SM/MD", "The Stack Coffee Mug 320ml - Midnight Desert"], ["DL-SM/SD", "The Stack Coffee Mug 320ml - Sunrise Desert"], ["DL-SM/SD + DL-SM/MD + DL-SM/C", "The Stack Coffee Mug 320ml - Set of 3"], ["DL3-BLDA", "Inventory - Portafilter Heads / Delonghi 3 ears (Dedica Arte)"], ["DL3-BLLS", "Inventory - Portafilter Heads / Delonghi 3 ears (La Specialista)"], ["E61-BL", "Inventory - Portafilter Heads / E61 Bottomless Head"], ["E61-DS", "Inventory - Portafilter Heads / E61 Double Spout Head"], ["FP100", "V60 Pour Over Coffee Filter Papers 2 Cup / 100pcs"], ["G58-BL", "Inventory - Portafilter Heads / Gaggia 58mm Head"], ["HASI", "Handcrafted Ceramic Coffee Mug 220ml Hasi / Mug only"], ["HBB", "Inventory - Portafilter Handles / Black/Black"], ["HBR", "Inventory - Portafilter Handles / Black/Rosewood"], ["HBW", "Inventory - Portafilter Handles / Blackwood"], ["HM-S/A", "Ceramic Mug 400ml Seasons / Autumn"], ["HM-S/S", "Ceramic Mug 400ml Seasons / Summer"], ["HM-S/W", "Ceramic Mug 400ml Seasons / Winter"], ["HRW", "Inventory - Portafilter Handles / Rosewood"], ["LS-HM/GI", "Handmade Coffee Mug 350ml - Green Island"], ["LS-HM/OS", "Handmade Coffee Mug 350ml - Ocean Shoreline"], ["LS-HM/RD", "Handmade Coffee Mug 350ml - Red Maple"], ["LY-CS", "BC SMART COFFEE SCALE 2.0 BLACK"], ["LY-DD/51", "BC Dual Coffee Distributor & Tamper / 51mm"], ["LY-DD/53", "BC Dual Coffee Distributor & Tamper / 53mm"], ["LY-DD/58", "BC Dual Coffee Distributor & Tamper / 58mm"], ["LY-PTW/53", "BC Self-Levelling Coffee Press Tamper Walnut / 53mm"], ["LY-PTW/58", "BC Self-Levelling Coffee Press Tamper Walnut / 58.35mm"], ["LY-TSW1", "BC  Mahogany Tamping Station W1"], ["ON-D/51", "BC Coffee Distributor Tool Black / 51mm"], ["ON-D/53", "BC Coffee Distributor Tool Black / 53mm"], ["ON-D/58", "BC Coffee Distributor Tool Black / 58mm"], ["ON-DR/B51", "BC Dosing Ring Black / 51mm"], ["ON-DR/B53", "BC Dosing Ring Black / 53mm"], ["ON-DR/B58", "BC Dosing Ring Black / 58mm"], ["ON-HGV3", "BC Premium Coffee Hand Grinder V3"], ["ON-TMB", "BC Silicone Tamping Mat"], ["ON-TSV1", "BC Coffee Tamping Station V1"], ["ON-TV2/51", "BC Auto-Levelling Coffee Tamper V2 / 51mm"], ["ON-TV2/53", "BC Auto-Levelling Coffee Tamper V2 / 53.35mm"], ["ON-TV2/58", "BC Auto-Levelling Coffee Tamper V2 / 58.35mm"], ["ON-WDT/V2", "BC Coffee WDT Tool N8"], ["QY-CM/L", "Celestial Stoneware Mugs 400ml - Lunar"], ["QY-CM/SL", "Celestial Stoneware Mugs 400ml - Starlight"], ["SAUCER", "Handcrafted Ceramic Coffee Mug 220ml Hasi / Saucer Only"], ["SB2-BL", "Inventory - Portafilter Heads / Sunbeam 2 Ears Head"], ["SB3-BL", "Inventory - Portafilter Heads / Sunbeam 3 Ears Head"], ["TF-TMV2/B", "BC Espresso Tamping Mat 2.0 Black"], ["TSV2", "BC Coffee Tamping Station V2"], ["XH-C/1200", "BC Vacuum Sealed Coffee Canister Black / 1200ml / One Only"], ["XH-C/400", "BC Vacuum Sealed Coffee Canister Black / 400ml / One Only"], ["XH-C/800", "BC Vacuum Sealed Coffee Canister Black / 800ml / One Only"], ["YS-HCL/CB", "Loom Ceramic Cup 225ml - Coffee Brown"], ["YS-HCL/IW", "Loom Ceramic Cup 225ml - Ivory White"]]</script>
+<script id="J-allsku" type="application/json">[["B54-BL", "Inventory - Portafilter Heads–Breville 54mm Bottomless Head"], ["B54-BL//HBB", "BC Breville Bottomless Portafilter 54mm - Dual Black–Default Title"], ["B54-BL//HBR", "BC Breville Bottomless Portafilter 54mm - Black & Rosewood–Default Title"], ["B54-BL/HBW", "BC Breville Bottomless Portafilter 54mm - Blackwood–Default Title"], ["B54-BL/HRW", "BC Breville Bottomless Portafilter 54mm - Rosewood–Default Title"], ["B54-DS", "Inventory - Portafilter Heads–Breville 54mm Double Spout Head"], ["B54-DS/HBB", "BC Breville Double Spout Portafilter 54mm - Dual Black–Default Title"], ["B54-DS/HBR", "BC Breville Double Spout Portafilter 54mm - Black & Rosewood–Default Title"], ["B54-DS/HBW", "BC Breville Double Spout Portafilter 54mm - Blackwood–Default Title"], ["B54-DS/HRW", "BC Breville Double Spout Portafilter 54mm - Rosewood–Default Title"], ["B58-BL", "Inventory - Portafilter Heads–Breville 58mm Bottomless Head"], ["B58-BL/HBB", "BC Breville 58mm Dual Boiler/Oracle Bottomless Portafilter - Dual Black–Default Title"], ["B58-BL/HBR", "BC Breville 58mm Dual Boiler/Oracle Bottomless Portafilter - Black & Rosewood–Default Title"], ["B58-BL/HBW", "BC Breville 58mm Dual Boiler/Oracle Bottomless Portafilter - Blackwood–Default Title"], ["B58-BL/HRW", "BC Breville 58mm Dual Boiler/Oracle Bottomless Portafilter - Rosewood–Default Title"], ["B58-DS", "Inventory - Portafilter Heads–Breville 58mm Double Spout Head"], ["B58-DS/HBB", "BC Breville 58mm Dual Boiler/Oracle Double Spout Portafilter - Dual Black–Default Title"], ["B58-DS/HBR", "BC Breville 58mm Dual Boiler/Oracle Double Spout Portafilter - Black & Rosewood–Default Title"], ["B58-DS/HBW", "BC Breville 58mm Dual Boiler/Oracle Double Spout Portafilter - Blackwood–Default Title"], ["B58-DS/HRW", "BC Breville 58mm Dual Boiler/Oracle Double Spout Portafilter - Rosewood–Default Title"], ["BB54-BL/HBWN", "BC Breville 54mm Bottomless Portafilter Black/Rosewood - Limited Edition–Default Title"], ["BB58-BL/HBWN", "BC Breville 58mm Bottomless Portafilter Black/Rosewood - Limited Edition–Default Title"], ["BC-CB", "BC Coffee Cleaning Brush–Default Title"], ["BC-CB600", "Bincoo Cold Brew Coffee Maker Tritan 600ml–Default Title"], ["BC-DLXH51/G", "BC Precision DLX H2 Filter Basket Titanium Gold–51mm"], ["BC-DLXH54/G", "BC Precision DLX H2 Filter Basket Titanium Gold–54mm"], ["BC-DLXH58/G", "BC Precision DLX H2 Filter Basket Titanium Gold–58mm"], ["BC-FB", "BC Over-Cup Filter Coffee Bag–Default Title"], ["BC-KB", "Bincoo Coffee Knock Box Black–Default Title"], ["BC-PH/B", "Bincoo Coffee Portafilter Holder Black–Default Title"], ["BC-PSWH", "BC Wooden Puck Screen Holder–Puck Screen Holder Walnut"], ["BC-RDTS", "BC RDT Spray Bottle–Default Title"], ["BCS-WM/54", "BC Coffee Walnut Top Press Tamper, Distributor & Tamping Mat Set–54mm"], ["BCS-WM/58", "BC Coffee Walnut Top Press Tamper, Distributor & Tamping Mat Set–58mm"], ["BD-W1/51", "BC Mahogany Tamping Station Set W1–51mm"], ["BD-W1/53", "BC Mahogany Tamping Station Set W1–53mm/ 54mm"], ["BD-W1/58", "BC Mahogany Tamping Station Set W1–58mm"], ["BD-W2/51", "BC  Mahogany Tamping Station & Knock Box Set W2–51mm"], ["BD-W2/53", "BC  Mahogany Tamping Station & Knock Box Set W2–54mm"], ["BD-W2/58", "BC  Mahogany Tamping Station & Knock Box Set W2–58mm"], ["BDL51-BL/HBWN", "Cancelled - BC De'Longhi Bottomless Portafilter Black/Rosewood–Default Title"], ["BDV3-51/7", "BC Coffee Tamping Station V3 Black Set–51mm"], ["BDV3-54/7", "BC Coffee Tamping Station V3 Black Set–53mm/ 54mm"], ["BDV3-58/7", "BC Coffee Tamping Station V3 Black Set–58mm"], ["BE58-BL/HBWN", "BC E61 58mm Bottomless Portafilter Black/Walnut - Limited Edition–Default Title"], ["BE61-BL/HBWN", "BC E61 58mm Bottomless Portafilter Black/Rosewood–Default Title"], ["BL-BBP/B54", "BC Breville 54mm Bottomless Portafilter with DLX Basket Titanium Black–Default Title"], ["BL-BBP/B58", "BC Breville 58mm Bottomless Portafilter with DLX Basket Titanium Black–Default Title"], ["BL-BDC/B54", "BC Breville Dosing Cup Black 54mm–Default Title"], ["BL-CBB", "BC Coffee Cleaning Brush Blackwood–Default Title"], ["BL-CTBV3/51", "BC Self-Levelling Coffee Tamper V3 Black–51mm"], ["BL-CTBV3/53", "BC Self-Levelling Coffee Tamper V3 Black–53.5mm"], ["BL-CTBV3/58", "BC Self-Levelling Coffee Tamper V3 Black–58.5mm"], ["BL-DC/B58", "BC Dosing Cup Black 58mm–Default Title"], ["BL-DLX51", "BC Precision DLX Filter Basket–51mm"], ["BL-DLX54", "BC Precision DLX Filter Basket–54mm"], ["BL-DLX54/B", "BC Precision DLX Filter Basket Titanium Black–54mm"], ["BL-DLX58", "BC Precision DLX Filter Basket–58mm"], ["BL-DLX58/B", "BC Precision DLX Filter Basket Titanium Black–58mm"], ["BL-DRB/51", "BC Magnetic Dosing Ring Black N1–51mm"], ["BL-DRB/53", "BC Magnetic Dosing Ring Black N1–53mm"], ["BL-DRB/58", "BC Magnetic Dosing Ring Black N1–58mm"], ["BL-EBP/E58", "BC E61 58mm Bottomless Portafilter with DLX Basket Titanium Black–Default Title"], ["BL-EMC/B", "BC Espresso Measuring Cup 100ml–Black"], ["BL-EMC/S", "BC Espresso Measuring Cup 100ml–Silver"], ["BL-GDB/51", "BC Gravity Distributor V3 Titanium Black–51mm"], ["BL-GDB/53", "BC Gravity Distributor V3 Titanium Black–53.35mm"], ["BL-GDB/58", "BC Gravity Distributor V3 Titanium Black–58.35mm"], ["BL-GDW/51", "BC Gravity Distributor Walnut–51mm"], ["BL-GDW/53", "BC Gravity Distributor Walnut–53.35mm"], ["BL-GDW/58", "BC Gravity Distributor Walnut–58.35mm"], ["BL-MJR/B", "BC Jug Rinser Medium Black–Default Title"], ["BL-MJR/S", "BC Jug Rinser Medium Silver–Default Title"], ["BL-ON-PS/51 x 2", "BC Coffee Puck Screen–51mm / Set of 2"], ["BL-PB51/18", "BC High-Extraction Filter Basket–51mm 18g"], ["BL-PB54/18", "BC High-Extraction Filter Basket–54mm 18g"], ["BL-PB58/20", "BC High-Extraction Filter Basket–58mm 20g"], ["BL-PB58/22", "BC High-Extraction Filter Basket–58mm 22g"], ["BL-PS/51", "BC Coffee Puck Screen–51mm / One Only"], ["BL-PS/53", "BC Coffee Puck Screen–53mm / One Only"], ["BL-PS/53 x 2", "BC Coffee Puck Screen–53mm / Set of 2"], ["BL-PS/58", "BC Coffee Puck Screen–58.35mm / One Only"], ["BL-PS/58 x 2", "BC Coffee Puck Screen–58.35mm / Set of 2"], ["BL-PSB/51", "BC Coffee Puck Screen Titanium Black–51mm"], ["BL-PSB/53", "BC Coffee Puck Screen Titanium Black–53.3mm"], ["BL-PSB/58", "BC Coffee Puck Screen Titanium Black–58.5mm"], ["BL-PTS/B", "BC Portafilter Tamping Stand–Default Title"], ["BL-SJM", "BC Jug Rinser Sprint Jet Metal–Default Title"], ["BL-SJR/B", "BC Jug Rinser Small Black–Default Title"], ["BL-SJR/S", "BC Jug Rinser Small Silver–Default Title"], ["BL-TSW2", "BC Mahogany Tamping Station & Knock Box W2–Default Title"], ["BL-TSW3/WN", "BC Mahogany Tamping Station W3–Default Title"], ["BL-TW53", "BC Auto-Levelling Tamper Black/Walnut–53.35mm"], ["BL-TW58", "BC Auto-Levelling Tamper Black/Walnut–58.35mm"], ["BSB58-BL/HBWN", "BC Sunbeam 3 Ear Bottomless Portafilter Black/Rosewood – Limited Edition–Default Title"], ["CD-DTS/B", "BC Coffee Dosing Tray Scale–ABS Black"], ["CD-DTS/W", "BC Coffee Dosing Tray Scale–ABS Walnut"], ["CS-GX5", "BC Pour Over Coffee Glass Server - GX5–02 - 500ml"], ["DHBL-FM-1", "Ceramic Coffee Cup Glaze 220ml - Forest–Single Forest Cup"], ["DHBL-FM-2", "Ceramic Coffee Cup Glaze 220ml - Forest–Set of Two"], ["DL-SM/C", "The Stack Coffee Mug 320ml - Castle–Default Title"], ["DL-SM/MD", "The Stack Coffee Mug 320ml - Midnight Desert–Default Title"], ["DL-SM/SD", "The Stack Coffee Mug 320ml - Sunrise Desert–Default Title"], ["DL2-BL", "Inventory - Portafilter Heads–Delonghi 2 Ears"], ["DL3-BLDA", "Inventory - Portafilter Heads–Delonghi 3 ears (Dedica Arte)"], ["DL3-BLDA/HBB", "BC SMEG 50's Style 51mm Bottomless Portafilter - ECF02–Dual Black"], ["DL3-BLDA/HBR", "BC De'Longhi 51mm Bottomless Portafilter–3 Ears (Dedica Arte) / Black & Rosewood"], ["DL3-BLDA/HBS", "BC De'Longhi 51mm Bottomless Portafilter–3 Ears (Dedica Arte) / Rosewood"], ["DL3-BLDA/HBW", "BC De'Longhi 51mm Bottomless Portafilter–3 Ears (Dedica Arte) / Blackwood"], ["DL3-BLDA/HRW", "BC SMEG 50's Style 51mm Bottomless Portafilter - ECF02–Rosewood"], ["DL3-BLLS", "Inventory - Portafilter Heads–Delonghi 3 ears (La Specialista)"], ["DL3-BLLS/HBB", "BC De'Longhi 51mm Bottomless Portafilter–3 Ears (La Specialista) / Dual Black"], ["DL3-BLLS/HBR", "BC De'Longhi 51mm Bottomless Portafilter–3 Ears (La Specialista) / Black & Rosewood"], ["DL3-BLLS/HBW", "BC De'Longhi 51mm Bottomless Portafilter–3 Ears (La Specialista) / Blackwood"], ["DL3-BLLS/HRW", "BC De'Longhi 51mm Bottomless Portafilter–3 Ears (La Specialista) / Rosewood"], ["DS-CMS/B", "BC Coffee Measuring Scoop Metal Black–Default Title"], ["E61-BL", "Inventory - Portafilter Heads–E61 Bottomless Head"], ["E61-BL/HBB", "BC E61 Bottomless Portafilter 58mm - Dual Black–Default Title"], ["E61-BL/HBR", "BC E61 Bottomless Portafilter 58mm - Black & Rosewood–Default Title"], ["E61-BL/HBW", "BC E61 Bottomless Portafilter 58mm - Blackwood–Default Title"], ["E61-BL/HRW", "BC E61 Bottomless Portafilter 58mm - Rosewood–Default Title"], ["E61-DS", "Inventory - Portafilter Heads–E61 Double Spout Head"], ["E61-DS/HBB", "BC E61 Double Spout Portafilter 58mm - Dual Black–Default Title"], ["E61-DS/HBR", "BC E61 Double Spout Portafilter 58mm - Black & Rosewood–Default Title"], ["E61-DS/HBW", "BC E61 Double Spout Portafilter 58mm - Blackwood–Default Title"], ["E61-DS/HRW", "BC E61 Double Spout Portafilter 58mm - Rosewood–Default Title"], ["ECR", "BC Coffee Extract Chilling Rock–Default Title"], ["EL-VC/B1000", "BC Airtight Vacuum Canister Black 1000ml–Default Title"], ["EL-VC/B1600", "BC Airtight Vacuum Canister Black 1600ml–Default Title"], ["ESG", "BC Coffee Shot Glass Double-Spouted–Default Title"], ["FP100", "V60 Pour Over Coffee Filter Papers 2 Cup–100pcs"], ["FR-CS3", "BC Smart coffee scale 3.0–Default Title"], ["FR-CS3MN", "BC Smart Coffee Scale 3.0 Mini–Default Title"], ["G58-BL", "Inventory - Portafilter Heads–Gaggia 58mm Head"], ["G58-BL/HBB", "BC Gaggia 58mm Bottomless / Naked Portafilter–Dual Black"], ["G58-BL/HBR", "BC Gaggia 58mm Bottomless / Naked Portafilter–Black & Rosewood"], ["G58-BL/HBW", "BC Gaggia 58mm Bottomless / Naked Portafilter–Blackwood"], ["G58-BL/HRW", "BC Gaggia 58mm Bottomless / Naked Portafilter–Rosewood"], ["GY-CB600", "BC Cold Brew Coffee Maker Tritan 600ml–Default Title"], ["HASI", "Handcrafted Ceramic Coffee Mug 220ml Hasi–Mug only"], ["HBB", "Inventory - Portafilter Handles–Black/Black"], ["HBR", "Inventory - Portafilter Handles–Black/Rosewood"], ["HBS", "Inventory - Portafilter Handles–Black Silicone"], ["HBW", "Inventory - Portafilter Handles–Blackwood"], ["HC-240/SB", "Handcrafted Ceramic Cup 240ml–Sky Blue"], ["HM-S/A", "Ceramic Mug 400ml Seasons–Autumn"], ["HM-S/S", "Ceramic Mug 400ml Seasons - Summer–Default Title"], ["HM-S/W", "Ceramic Mug 400ml Seasons - Winter–Default Title"], ["HMR", "Inventory - Portafilter Handles–Myra"], ["HRW", "Inventory - Portafilter Handles–Rosewood"], ["JR-IBB/M", "BC Milk Jug Rinser Bench Top Black–Medium"], ["JR-LIB/B", "BC Large Milk Jug/ Glass Rinser In-Bench–Matt Black"], ["JR-LIB/S", "BC Large Milk Jug/ Glass Rinser In-Bench–Silver"], ["JR-MIB/B", "BC Medium Milk Jug / Glass Rinser In-Bench–Matt Black"], ["JR-MIB/S", "BC Medium Milk Jug / Glass Rinser In-Bench–Silver"], ["JR-SIB/B", "BC Small Milk Jug / Glass Rinser In-Bench–Matt Black"], ["JR-SIB/S", "BC Small Milk Jug / Glass Rinser In-Bench–Silver"], ["LS-HM/GI", "Handmade Coffee Mug 350ml - Green Island–Default Title"], ["LS-HM/OS", "Handmade Coffee Mug 350ml - Ocean Shoreline–Default Title"], ["LS-HM/RD", "Handmade Coffee Mug 350ml - Red Maple–Default Title"], ["LY-BB58", "Coffee Blind Basket 58mm–Default Title"], ["LY-CS", "BC SMART COFFEE SCALE 2.0 BLACK–Default Title"], ["LY-CSMN", "BC SMART COFFEE SCALE 2.0 MINI BLACK–Default Title"], ["LY-DC/54", "BC Premium Coffee Dosing Cup Black–53mm (Breville-compatible)"], ["LY-DC/58", "BC Premium Coffee Dosing Cup Black–58mm"], ["LY-DD/51", "BC Dual Coffee Distributor & Tamper–51mm"], ["LY-DD/53", "BC Dual Coffee Distributor & Tamper–53mm"], ["LY-DD/58", "BC Dual Coffee Distributor & Tamper–58mm"], ["LY-ECS/B", "BC Espresso Coffee Scale R10 Black–Default Title"], ["LY-FB54/18", "BC Double Shot Filter Basket 18g - 54mm–Default Title"], ["LY-FB58/18", "BC Double Shot Filter Basket 18g - 58mm–Default Title"], ["LY-FB58/22", "BC Coffee Filter Basket 58mm 22g–Default Title"], ["LY-KB/B", "BC Premium Coffee Knock Box–Matt Black"], ["LY-KB/W", "BC Premium Coffee Knock Box–Pearl White"], ["LY-KC/CT", "BC Coffee Lovers Keychain - FG–Coffee Tamper"], ["LY-KC/MJ", "BC Coffee Lovers Keychain - FG–Milk Jug"], ["LY-KC/P", "BC Coffee Lovers Keychain - FG–Portafilter Handle"], ["LY-PTW/53", "BC Self-Levelling Coffee Press Tamper Walnut–53mm"], ["LY-PTW/58", "BC Self-Levelling Coffee Press Tamper Walnut–58.35mm"], ["LY-RWDT53", "BC Rotary Distribution Tool WDT–53mm"], ["LY-RWDT58", "BC Rotary Distribution Tool WDT–58mm"], ["LY-SSFB/58", "BC Single Shot Filter Basket 58mm–Default Title"], ["LY-TSW1", "BC  Mahogany Tamping Station W1–Default Title"], ["MH-PS/53", "MHW Coffee Puck Screen–53mm"], ["MH-PS/58", "MHW Coffee Puck Screen–58.5mm"], ["MJTS", "BC Milk Jug Thermometer–Default Title"], ["ON-BDF/B", "BC Breville Dosing Funnel 54mm–Matt Black"], ["ON-BDF/S", "BC Breville Dosing Funnel 54mm–Silver"], ["ON-BT/12", "Coffee Bean Tubes Set 22g–12 Tubes Set"], ["ON-D/51", "BC Coffee Distributor Tool Black–51mm"], ["ON-D/53", "BC Coffee Distributor Tool Black–53mm"], ["ON-D/58", "BC Coffee Distributor Tool Black–58mm"], ["ON-DR/B51", "BC Dosing Ring Black–51mm"], ["ON-DR/B53", "BC Dosing Ring Black–53mm"], ["ON-DR/B58", "BC Dosing Ring Black–58mm"], ["ON-DW/53", "BC Coffee Distributor Walnut Top–53mm"], ["ON-DW/58", "BC Coffee Distributor Walnut Top–58mm"], ["ON-EGW", "BC Espresso Shot Glass Double-Spouted Wood–Default Title"], ["ON-GDW53", "BC Gravity Distributor Walnut Top–53mm"], ["ON-GDW58", "BC Gravity Distributor Walnut Top–58mm"], ["ON-HGV3", "BC Premium Coffee Hand Grinder V3–Default Title"], ["ON-MJ/B350", "BC Pro Milk Jug with Thermometer Sticker - Black–350ml"], ["ON-MJ/B600", "BC Pro Milk Jug with Thermometer Sticker - Black–600ml"], ["ON-MJ/B900", "BC Pro Milk Jug with Thermometer Sticker - Black–900ml"], ["ON-MJ/S350", "BC Pro Milk Jug with Thermometer Sticker - Stainless Silver–350ml"], ["ON-MJ/S600", "BC Pro Milk Jug with Thermometer Sticker - Stainless Silver–600ml"], ["ON-MJ/S900", "BC Pro Milk Jug with Thermometer Sticker - Stainless Silver–900ml"], ["ON-MJ/W350", "BC Pro Milk Jug with Thermometer Sticker - White–350ml"], ["ON-MJ/W600", "BC Pro Milk Jug with Thermometer Sticker - White–600ml"], ["ON-MJ/W900", "BC Pro Milk Jug with Thermometer Sticker - White–900ml"], ["ON-TMB", "BC Silicone Tamping Mat–Default Title"], ["ON-TSV1", "BC Coffee Tamping Station V1–Default Title"], ["ON-TV2/51", "BC Auto-Levelling Coffee Tamper V2–51mm"], ["ON-TV2/53", "BC Auto-Levelling Coffee Tamper V2–53.35mm"], ["ON-TV2/58", "BC Auto-Levelling Coffee Tamper V2–58.35mm"], ["ON-WDT/V2", "BC Coffee WDT Tool N8–Default Title"], ["POK900", "BC Artisan Gooseneck Kettle 900ml Black–Default Title"], ["POS-BCW", "Pour Over Coffee Stand Natural Wood–Default Title"], ["POS1", "Pour Over Set Filter Coffee Kit–Default Title"], ["POSS", "Pour Over Coffee Stand Rosewood & Brass Set–Default Title"], ["QF-DN/D", "Handcrafted Coffee Mug 350ml - Day–Default Title"], ["QF-DN/N", "Handcrafted Coffee Mug 350ml - Night–Default Title"], ["QY-CM/L", "Celestial Stoneware Mugs 400ml - Lunar–Default Title"], ["QY-CM/SL", "Celestial Stoneware Mugs 400ml - Starlight–Default Title"], ["SAUCER", "Handcrafted Ceramic Coffee Mug 220ml Hasi–Saucer Only"], ["SB2-BL", "Inventory - Portafilter Heads–Sunbeam 2 Ears Head"], ["SB2-BL/HBB", "BC Sunbeam 58mm Bottomless Portafilter–2-Ear / Dual Black"], ["SB2-BL/HBR", "BC Sunbeam 58mm Bottomless Portafilter–2-Ear / Black & Rosewood"], ["SB2-BL/HBW", "BC Sunbeam 58mm Bottomless Portafilter–2-Ear / Blackwood"], ["SB2-BL/HRW", "BC Sunbeam 58mm Bottomless Portafilter–2-Ear / Rosewood"], ["SB3-BL", "Inventory - Portafilter Heads–Sunbeam 3 Ears Head"], ["SB3-BL/HBB", "BC Sunbeam 58mm Bottomless Portafilter–3-Ear / Dual Black"], ["SB3-BL/HBR", "BC Sunbeam 58mm Bottomless Portafilter–3-Ear / Black & Rosewood"], ["SB3-BL/HBW", "BC Sunbeam 58mm Bottomless Portafilter–3-Ear / Blackwood"], ["SB3-BL/HRW", "BC Sunbeam 58mm Bottomless Portafilter–3-Ear / Rosewood"], ["SL-VC/B", "BC Barista Coffee Vacuum Cleaner–Default Title"], ["SM-KBB", "BC Knock Box Hexagon Mini–Default Title"], ["SM-KBB/FG", "BC Knock Box - FG–Default Title"], ["TF-TMV2/B", "BC Espresso Tamping Mat 2.0 Black–Default Title"], ["TM-BM2", "TIMEMORE BLACK MIRROR BASIC Plus 2.0–Default Title"], ["TSV2", "BC Coffee Tamping Station V2–Default Title"], ["USV1-51", "BC Coffee Tamping Station V1 Ultimate Set–51mm"], ["USV1-54", "BC Coffee Tamping Station V1 Ultimate Set–54mm"], ["USV1-58", "BC Coffee Tamping Station V1 Ultimate Set–58mm"], ["USV2-51-7", "BC Coffee Tamping Station V2 Ultimate Set–51mm"], ["USV2-54-7", "BC Coffee Tamping Station V2 Ultimate Set–53mm/ 54mm"], ["USV2-58-7", "BC Coffee Tamping Station V2 Ultimate Set–58mm"], ["XH-C/1200", "BC Vacuum Sealed Coffee Canister Black–1200ml / One Only"], ["XH-C/1200x2", "BC Vacuum Sealed Coffee Canister Black–1200ml / Set of 2"], ["XH-C/400", "BC Vacuum Sealed Coffee Canister Black–400ml / One Only"], ["XH-C/400x2", "BC Vacuum Sealed Coffee Canister Black–400ml / Set of 2"], ["XH-C/800", "BC Vacuum Sealed Coffee Canister Black–800ml / One Only"], ["XH-C/800x2", "BC Vacuum Sealed Coffee Canister Black–800ml / Set of 2"], ["YS-HCL/CB", "Loom Ceramic Cup 225ml - Coffee Brown–Default Title"], ["YS-HCL/IW", "Loom Ceramic Cup 225ml - Ivory White–Default Title"], ["ZJ-DB/20", "BC Coffee Filter Drip Bags–Default Title"], ["ZL-ESM/B", "BC Espresso Shot Mirror–Default Title"]]</script>
+<script id="J-picker" type="application/json">[{"name": "BC Coffee Lovers Keychain - FG", "cat": "free_gift", "sold": 351, "variants": [{"sku": "LY-KC/P", "variant": "Portafilter Handle", "sold": 205}, {"sku": "LY-KC/MJ", "variant": "Milk Jug", "sold": 99}, {"sku": "LY-KC/CT", "variant": "Coffee Tamper", "sold": 47}]}, {"name": "BC Coffee Tamping Station V2 Ultimate Set", "cat": "Coffee Maker & Espresso Machine Accessories", "sold": 216, "variants": [{"sku": "USV2-54-7", "variant": "53mm/ 54mm", "sold": 133}, {"sku": "USV2-58-7", "variant": "58mm", "sold": 72}, {"sku": "USV2-51-7", "variant": "51mm", "sold": 11}]}, {"name": "BC Knock Box - FG", "cat": "free_gift", "sold": 186, "variants": [{"sku": "SM-KBB/FG", "variant": "Default Title", "sold": 186}]}, {"name": "BC Vacuum Sealed Coffee Canister Black", "cat": "Food Storage Containers", "sold": 113, "variants": [{"sku": "XH-C/1200", "variant": "1200ml / One Only", "sold": 67}, {"sku": "XH-C/1200x2", "variant": "1200ml / Set of 2", "sold": 30}, {"sku": "XH-C/400", "variant": "400ml / One Only", "sold": 11}, {"sku": "XH-C/400x2", "variant": "400ml / Set of 2", "sold": 5}, {"sku": "XH-C/800x2", "variant": "800ml / Set of 2", "sold": 0}, {"sku": "XH-C/800", "variant": "800ml / One Only", "sold": 0}]}, {"name": "BC Coffee Puck Screen", "cat": "Portafilters", "sold": 88, "variants": [{"sku": "BL-PS/53", "variant": "53mm / One Only", "sold": 47}, {"sku": "BL-PS/58", "variant": "58.35mm / One Only", "sold": 17}, {"sku": "BL-PS/51", "variant": "51mm / One Only", "sold": 8}, {"sku": "BL-PS/53 x 2", "variant": "53mm / Set of 2", "sold": 7}, {"sku": "BL-PS/58 x 2", "variant": "58.35mm / Set of 2", "sold": 6}, {"sku": "BL-ON-PS/51 x 2", "variant": "51mm / Set of 2", "sold": 3}]}, {"name": "BC Coffee WDT Tool N8", "cat": "Coffee Maker & Espresso Machine Accessories", "sold": 56, "variants": [{"sku": "ON-WDT/V2", "variant": "Default Title", "sold": 56}]}, {"name": "BC Breville 54mm Bottomless Portafilter with DLX Basket Titanium Black", "cat": "Portafilters", "sold": 54, "variants": [{"sku": "BL-BBP/B54", "variant": "Default Title", "sold": 54}]}, {"name": "BC Magnetic Dosing Ring Black N1", "cat": "Coffee Dosers", "sold": 48, "variants": [{"sku": "BL-DRB/58", "variant": "58mm", "sold": 23}, {"sku": "BL-DRB/53", "variant": "53mm", "sold": 22}, {"sku": "BL-DRB/51", "variant": "51mm", "sold": 3}]}, {"name": "BC Auto-Levelling Coffee Tamper V2", "cat": "Coffee Maker & Espresso Machine Accessories", "sold": 45, "variants": [{"sku": "ON-TV2/53", "variant": "53.35mm", "sold": 22}, {"sku": "ON-TV2/58", "variant": "58.35mm", "sold": 15}, {"sku": "ON-TV2/51", "variant": "51mm", "sold": 8}]}, {"name": "BC Breville Bottomless Portafilter 54mm - Blackwood", "cat": "Portafilters", "sold": 43, "variants": [{"sku": "B54-BL/HBW", "variant": "Default Title", "sold": 43}]}, {"name": "BC Precision DLX Filter Basket", "cat": "Portafilters", "sold": 42, "variants": [{"sku": "BL-DLX58", "variant": "58mm", "sold": 22}, {"sku": "BL-DLX54", "variant": "54mm", "sold": 16}, {"sku": "BL-DLX51", "variant": "51mm", "sold": 4}]}, {"name": "BC SMART COFFEE SCALE 2.0 BLACK", "cat": "Digital Scales", "sold": 41, "variants": [{"sku": "LY-CS", "variant": "Default Title", "sold": 41}]}, {"name": "BC Breville Bottomless Portafilter 54mm - Rosewood", "cat": "Portafilters", "sold": 40, "variants": [{"sku": "B54-BL/HRW", "variant": "Default Title", "sold": 40}]}, {"name": "BC Coffee Tamping Station V3 Black Set", "cat": "Coffee Maker & Espresso Machine Accessories", "sold": 36, "variants": [{"sku": "BDV3-54/7", "variant": "53mm/ 54mm", "sold": 21}, {"sku": "BDV3-58/7", "variant": "58mm", "sold": 13}, {"sku": "BDV3-51/7", "variant": "51mm", "sold": 2}]}, {"name": "The Stack Coffee Mug 320ml - Set of 3", "cat": "Coffee & Tea Cups", "sold": 30, "variants": [{"sku": "DL-SM/SD + DL-SM/MD + DL-SM/C", "variant": "Default Title", "sold": 30}, {"sku": "DL-SM/SD + DL-SM/MD + DL-SM/C", "variant": "Default Title", "sold": 0}]}, {"name": "BC Coffee Puck Screen Titanium Black", "cat": "Portafilters", "sold": 30, "variants": [{"sku": "BL-PSB/53", "variant": "53.3mm", "sold": 16}, {"sku": "BL-PSB/58", "variant": "58.5mm", "sold": 13}, {"sku": "BL-PSB/51", "variant": "51mm", "sold": 1}]}, {"name": "BC Coffee Dosing Tray Scale", "cat": "Digital Scales", "sold": 29, "variants": [{"sku": "CD-DTS/W", "variant": "ABS Walnut", "sold": 14}, {"sku": "CD-DTS/W + BC-RDTS", "variant": "ABS Walnut with RDT Spray Set", "sold": 7}, {"sku": "CD-DTS/B", "variant": "ABS Black", "sold": 5}, {"sku": "CD-DTS/B + BC-RDTS", "variant": "ABS Black with RDT Spray Set", "sold": 3}]}, {"name": "BC Knock Box Hexagon Mini", "cat": "Coffee Maker & Espresso Machine Accessories", "sold": 28, "variants": [{"sku": "SM-KBB", "variant": "Default Title", "sold": 28}]}, {"name": "BC Coffee Tamping Station V2", "cat": "Coffee Maker & Espresso Machine Accessories", "sold": 28, "variants": [{"sku": "TSV2", "variant": "Default Title", "sold": 28}]}, {"name": "MHW Coffee Puck Screen", "cat": "Portafilters", "sold": 28, "variants": [{"sku": "MH-PS/58", "variant": "58.5mm", "sold": 18}, {"sku": "MH-PS/53", "variant": "53mm", "sold": 10}]}, {"name": "BC Dosing Ring Black", "cat": "Coffee Dosers", "sold": 28, "variants": [{"sku": "ON-DR/B58", "variant": "58mm", "sold": 17}, {"sku": "ON-DR/B53", "variant": "53mm", "sold": 10}, {"sku": "ON-DR/B51", "variant": "51mm", "sold": 1}]}, {"name": "BC Pro Milk Jug with Thermometer Sticker - Black", "cat": "Milk Systems", "sold": 27, "variants": [{"sku": "ON-MJ/B350", "variant": "350ml", "sold": 15}, {"sku": "ON-MJ/B600", "variant": "600ml", "sold": 12}, {"sku": "ON-MJ/B900", "variant": "900ml", "sold": 0}]}, {"name": "BC Premium Coffee Knock Box", "cat": "Espresso Accessories", "sold": 25, "variants": [{"sku": "LY-KB/B", "variant": "Matt Black", "sold": 21}, {"sku": "LY-KB/W", "variant": "Pearl White", "sold": 4}]}, {"name": "BC Coffee Distributor Tool Black", "cat": "Coffee Maker & Espresso Machine Accessories", "sold": 25, "variants": [{"sku": "ON-D/53", "variant": "53mm", "sold": 15}, {"sku": "ON-D/58", "variant": "58mm", "sold": 9}, {"sku": "ON-D/51", "variant": "51mm", "sold": 1}]}, {"name": "BC Breville Bottomless Portafilter 54mm - Dual Black", "cat": "Portafilters", "sold": 23, "variants": [{"sku": "B54-BL//HBB", "variant": "Default Title", "sold": 23}]}, {"name": "BC Breville 54mm Bottomless Portafilter Black/Rosewood - Limited Edition", "cat": "Portafilters", "sold": 23, "variants": [{"sku": "BB54-BL/HBWN", "variant": "Default Title", "sold": 23}]}, {"name": "BC Sunbeam 58mm Bottomless Portafilter", "cat": "Portafilters", "sold": 23, "variants": [{"sku": "SB2-BL/HRW", "variant": "2-Ear / Rosewood", "sold": 6}, {"sku": "SB3-BL/HBB", "variant": "3-Ear / Dual Black", "sold": 4}, {"sku": "SB3-BL/HBR", "variant": "3-Ear / Black & Rosewood", "sold": 4}, {"sku": "SB2-BL/HBW", "variant": "2-Ear / Blackwood", "sold": 2}, {"sku": "SB3-BL/HRW", "variant": "3-Ear / Rosewood", "sold": 2}, {"sku": "SB2-BL/HBR", "variant": "2-Ear / Black & Rosewood", "sold": 2}, {"sku": "SB3-BL/HBW", "variant": "3-Ear / Blackwood", "sold": 2}, {"sku": "SB2-BL/HBB", "variant": "2-Ear / Dual Black", "sold": 1}]}, {"name": "BC Coffee Measuring Scoop Metal Black", "cat": "Coffee Dosers", "sold": 22, "variants": [{"sku": "DS-CMS/B", "variant": "Default Title", "sold": 22}]}, {"name": "Handmade Coffee Mug 350ml - Set of 3", "cat": "Mugs", "sold": 22, "variants": [{"sku": "LS-HM/OS + LS-HM/RD + LS-HM/GI", "variant": "Default Title", "sold": 22}]}, {"name": "BC Self-Levelling Coffee Tamper V3 Black", "cat": "Coffee Maker & Espresso Machine Accessories", "sold": 22, "variants": [{"sku": "BL-CTBV3/58", "variant": "58.5mm", "sold": 11}, {"sku": "BL-CTBV3/53", "variant": "53.5mm", "sold": 11}, {"sku": "BL-CTBV3/51", "variant": "51mm", "sold": 0}]}, {"name": "Handcrafted Ceramic Coffee Mug 220ml Hasi", "cat": "Coffee & Tea Cups", "sold": 21, "variants": [{"sku": "HASI", "variant": "Mug only", "sold": 14}, {"sku": "HASI+SAUCER x 2", "variant": "Mug & Saucer Set x 2", "sold": 6}, {"sku": "HASI+SAUCER", "variant": "Mug & Saucer Set x 1", "sold": 1}, {"sku": "SAUCER", "variant": "Saucer Only", "sold": 0}]}, {"name": "BC Premium Coffee Dosing Cup Black", "cat": "Coffee Dosers", "sold": 21, "variants": [{"sku": "LY-DC/58", "variant": "58mm", "sold": 13}, {"sku": "LY-DC/54", "variant": "53mm (Breville-compatible)", "sold": 7}, {"sku": "", "variant": "51mm", "sold": 1}]}, {"name": "BC De'Longhi 51mm Bottomless Portafilter", "cat": "Portafilters", "sold": 21, "variants": [{"sku": "DL3-BLDA/HBR", "variant": "3 Ears (Dedica Arte) / Black & Rosewood", "sold": 4}, {"sku": "DL3-BLLS/HBR", "variant": "3 Ears (La Specialista) / Black & Rosewood", "sold": 4}, {"sku": "DL3-BLDA/HBS", "variant": "3 Ears (Dedica Arte) / Rosewood", "sold": 4}, {"sku": "DL3-BLLS/HBW", "variant": "3 Ears (La Specialista) / Blackwood", "sold": 3}, {"sku": "DL3-BLLS/HBB", "variant": "3 Ears (La Specialista) / Dual Black", "sold": 3}, {"sku": "DL3-BLLS/HRW", "variant": "3 Ears (La Specialista) / Rosewood", "sold": 2}, {"sku": "DL3-BLDA/HBB", "variant": "3 Ears (Dedica Arte) / Dual Black", "sold": 1}, {"sku": "DL3-BLDA/HBW", "variant": "3 Ears (Dedica Arte) / Blackwood", "sold": 0}]}, {"name": "BC Breville Bottomless Portafilter 54mm - Black & Rosewood", "cat": "Portafilters", "sold": 20, "variants": [{"sku": "B54-BL//HBR", "variant": "Default Title", "sold": 20}]}, {"name": "Bincoo Coffee Portafilter Holder Black", "cat": "Portafilters", "sold": 20, "variants": [{"sku": "BC-PH/B", "variant": "Default Title", "sold": 20}]}, {"name": "BC Espresso Measuring Cup 100ml", "cat": "Coffee Dosers", "sold": 20, "variants": [{"sku": "BL-EMC/B", "variant": "Black", "sold": 14}, {"sku": "BL-EMC/S", "variant": "Silver", "sold": 6}]}, {"name": "BC Coffee V2 Tamping Station Distributor & Tamper Set", "cat": "Coffee Maker & Espresso Machine Accessories", "sold": 20, "variants": [{"sku": "TSV2 + ON-TV2/53 + ON-D/53", "variant": "53mm/ 54mm", "sold": 11}, {"sku": "TSV2 + ON-TV2/58 + ON-D/58", "variant": "58mm", "sold": 7}, {"sku": "TSV2 + ON-TV2/51 + ON-D/51", "variant": "51mm", "sold": 2}]}, {"name": "BC Pro Milk Jug with Thermometer Sticker - Stainless Silver", "cat": "Milk Systems", "sold": 20, "variants": [{"sku": "ON-MJ/S600", "variant": "600ml", "sold": 8}, {"sku": "ON-MJ/S900", "variant": "900ml", "sold": 6}, {"sku": "ON-MJ/S350", "variant": "350ml", "sold": 6}]}, {"name": "BC Breville 58mm Bottomless Portafilter with DLX Basket Titanium Black", "cat": "Portafilters", "sold": 19, "variants": [{"sku": "BL-BBP/B58", "variant": "Default Title", "sold": 19}]}, {"name": "BC Silicone Tamping Mat", "cat": "Coffee Maker & Espresso Machine Accessories", "sold": 18, "variants": [{"sku": "ON-TMB", "variant": "Default Title", "sold": 18}]}, {"name": "BC Espresso Coffee Scale R10 Black", "cat": "Digital Scales", "sold": 18, "variants": [{"sku": "LY-ECS/B", "variant": "Default Title", "sold": 18}]}, {"name": "BC RDT Spray Bottle", "cat": "Espresso Accessories", "sold": 18, "variants": [{"sku": "BC-RDTS", "variant": "Default Title", "sold": 18}]}, {"name": "BC Breville Dosing Funnel 54mm", "cat": "Coffee Dosers", "sold": 18, "variants": [{"sku": "ON-BDF/B", "variant": "Matt Black", "sold": 10}, {"sku": "ON-BDF/S", "variant": "Silver", "sold": 8}]}, {"name": "BC Breville 58mm Dual Boiler/Oracle Bottomless Portafilter - Rosewood", "cat": "Portafilters", "sold": 16, "variants": [{"sku": "B58-BL/HRW", "variant": "Default Title", "sold": 16}]}, {"name": "BC Coffee Lovers Keychain", "cat": "Coffee Maker & Espresso Machine Accessories", "sold": 16, "variants": [{"sku": "LY-KC/P", "variant": "Portafilter Handle", "sold": 11}, {"sku": "LY-KC/CT", "variant": "Coffee Tamper", "sold": 3}, {"sku": "LY-KC/MJ", "variant": "Milk Jug", "sold": 2}]}, {"name": "BC High-Extraction Filter Basket", "cat": "Portafilters", "sold": 16, "variants": [{"sku": "BL-PB54/18", "variant": "54mm 18g", "sold": 6}, {"sku": "BL-PB58/22", "variant": "58mm 22g", "sold": 5}, {"sku": "BL-PB58/20", "variant": "58mm 20g", "sold": 5}, {"sku": "BL-PB51/18", "variant": "51mm 18g", "sold": 0}]}, {"name": "BC Coffee Cleaning Brush", "cat": "Coffee Dosers", "sold": 15, "variants": [{"sku": "BC-CB", "variant": "Default Title", "sold": 15}]}, {"name": "BC Milk Jug Thermometer", "cat": "Milk Systems", "sold": 14, "variants": [{"sku": "MJTS", "variant": "Default Title", "sold": 14}]}, {"name": "BC Double Shot Filter Basket 18g - 58mm", "cat": "Portafilters", "sold": 14, "variants": [{"sku": "LY-FB58/18", "variant": "Default Title", "sold": 14}]}, {"name": "Celestial Stoneware Mugs 400ml - Set of 2", "cat": "Mugs", "sold": 13, "variants": [{"sku": "QY-CM/SL+QY-CM/L", "variant": "Default Title", "sold": 13}]}, {"name": "BC Coffee Filter Basket 58mm 22g", "cat": "Portafilters", "sold": 13, "variants": [{"sku": "LY-FB58/22", "variant": "Default Title", "sold": 13}]}, {"name": "BC SMART COFFEE SCALE 2.0 MINI BLACK", "cat": "Digital Scales", "sold": 12, "variants": [{"sku": "LY-CSMN", "variant": "Default Title", "sold": 12}]}, {"name": "BC Pro Milk Jug with Thermometer Sticker - White", "cat": "Milk Systems", "sold": 12, "variants": [{"sku": "ON-MJ/W350", "variant": "350ml", "sold": 6}, {"sku": "ON-MJ/W600", "variant": "600ml", "sold": 4}, {"sku": "ON-MJ/W900", "variant": "900ml", "sold": 2}]}, {"name": "Coffee Blind Basket 58mm", "cat": "Portafilters", "sold": 11, "variants": [{"sku": "LY-BB58", "variant": "Default Title", "sold": 11}]}, {"name": "BC Gravity Distributor V3 Titanium Black", "cat": "Coffee Maker & Espresso Machine Accessories", "sold": 11, "variants": [{"sku": "BL-GDB/58", "variant": "58.35mm", "sold": 8}, {"sku": "BL-GDB/53", "variant": "53.35mm", "sold": 2}, {"sku": "BL-GDB/51", "variant": "51mm", "sold": 1}]}, {"name": "BC Dual Coffee Distribution Tool Set", "cat": "Coffee Maker & Espresso Machine Accessories", "sold": 11, "variants": [{"sku": "LY-DD/53 + ON-PS/53 + ON-WDT/V2 + ON-DR/B53", "variant": "53mm/ 54mm / Ultimate Coffee Distribution Tool Set", "sold": 8}, {"sku": "LY-DD/58 + ON-PS/58 + ON-WDT/V2 + ON-DR/B58", "variant": "58mm / Ultimate Coffee Distribution Tool Set", "sold": 3}, {"sku": "", "variant": "53mm/ 54mm / Distribution Tool Set + BC Tamping Mat", "sold": 0}, {"sku": "LY-DD/51 + ON-PS/51 + ON-WDT/V2 + ON-DR/B51", "variant": "51mm / Ultimate Coffee Distribution Tool Set", "sold": 0}, {"sku": "", "variant": "51mm / Distribution Tool Set + BC Tamping Mat", "sold": 0}, {"sku": "", "variant": "58mm / Distribution Tool Set + BC Tamping Mat", "sold": 0}]}, {"name": "BC Breville 58mm Dual Boiler/Oracle Double Spout Portafilter - Dual Black", "cat": "Portafilters", "sold": 10, "variants": [{"sku": "B58-DS/HBB", "variant": "Default Title", "sold": 10}]}, {"name": "BC Auto-Levelling Tamper Black/Walnut", "cat": "Coffee Maker & Espresso Machine Accessories", "sold": 10, "variants": [{"sku": "BL-TW53", "variant": "53.35mm", "sold": 6}, {"sku": "BL-TW58", "variant": "58.35mm", "sold": 4}]}, {"name": "BC Precision DLX Filter Basket Titanium Black", "cat": "Portafilters", "sold": 9, "variants": [{"sku": "BL-DLX58/B", "variant": "58mm", "sold": 5}, {"sku": "BL-DLX54/B", "variant": "54mm", "sold": 4}]}, {"name": "BC Single Shot Filter Basket 58mm", "cat": "Portafilters", "sold": 8, "variants": [{"sku": "LY-SSFB/58", "variant": "Default Title", "sold": 8}]}, {"name": "BC Breville 58mm Bottomless Portafilter Black/Rosewood - Limited Edition", "cat": "Portafilters", "sold": 8, "variants": [{"sku": "BB58-BL/HBWN", "variant": "Default Title", "sold": 8}]}, {"name": "BC Breville Double Spout Portafilter 54mm - Rosewood", "cat": "Portafilters", "sold": 8, "variants": [{"sku": "B54-DS/HRW", "variant": "Default Title", "sold": 8}]}, {"name": "BC Espresso Shot Mirror", "cat": "Portafilters", "sold": 8, "variants": [{"sku": "ZL-ESM/B", "variant": "Default Title", "sold": 8}]}, {"name": "BC Dual Coffee Distributor & Tamper", "cat": "Coffee Maker & Espresso Machine Accessories", "sold": 8, "variants": [{"sku": "LY-DD/58", "variant": "58mm", "sold": 5}, {"sku": "LY-DD/53", "variant": "53mm", "sold": 3}, {"sku": "LY-DD/51", "variant": "51mm", "sold": 0}]}, {"name": "BC Coffee Tamper, Distributor & Tamping Mat Set", "cat": "Coffee Maker & Espresso Machine Accessories", "sold": 8, "variants": [{"sku": "ON-TMB + ON-TV2/58 + ON-D/58", "variant": "58mm", "sold": 4}, {"sku": "ON-TMB + ON-TV2/53 + ON-D/53", "variant": "53mm/ 54mm", "sold": 3}, {"sku": "ON-TMB + ON-TV2/51 + ON-D/51", "variant": "51mm", "sold": 1}]}, {"name": "Handmade Coffee Mug 350ml - Green Island", "cat": "Mugs", "sold": 7, "variants": [{"sku": "LS-HM/GI", "variant": "Default Title", "sold": 7}]}, {"name": "Loom Ceramic Cup 225ml - Set of 2", "cat": "Mugs", "sold": 7, "variants": [{"sku": "YS-HCL/CB + YS-HCL/IW", "variant": "Default Title", "sold": 7}]}, {"name": "BC Breville Double Spout Portafilter 54mm - Dual Black", "cat": "Portafilters", "sold": 7, "variants": [{"sku": "B54-DS/HBB", "variant": "Default Title", "sold": 7}]}, {"name": "BC Coffee Cleaning Brush Blackwood", "cat": "Uncategorised", "sold": 7, "variants": [{"sku": "BL-CBB", "variant": "Default Title", "sold": 7}]}, {"name": "BC Mahogany Tamping Station Set W1", "cat": "Coffee Maker & Espresso Machine Accessories", "sold": 7, "variants": [{"sku": "BD-W1/58", "variant": "58mm", "sold": 5}, {"sku": "BD-W1/53", "variant": "53mm/ 54mm", "sold": 2}, {"sku": "BD-W1/51", "variant": "51mm", "sold": 0}]}, {"name": "BC Breville 58mm Dual Boiler/Oracle Bottomless Portafilter - Black & Rosewood", "cat": "Portafilters", "sold": 6, "variants": [{"sku": "B58-BL/HBR", "variant": "Default Title", "sold": 6}]}, {"name": "BC Rotary Distribution Tool WDT", "cat": "Coffee Maker & Espresso Machine Accessories", "sold": 6, "variants": [{"sku": "LY-RWDT53", "variant": "53mm", "sold": 6}, {"sku": "LY-RWDT58", "variant": "58mm", "sold": 0}]}, {"name": "BC Breville 58mm Dual Boiler/Oracle Bottomless Portafilter - Blackwood", "cat": "Portafilters", "sold": 6, "variants": [{"sku": "B58-BL/HBW", "variant": "Default Title", "sold": 6}]}, {"name": "BC Breville Double Spout Portafilter 54mm - Blackwood", "cat": "Portafilters", "sold": 6, "variants": [{"sku": "B54-DS/HBW", "variant": "Default Title", "sold": 6}]}, {"name": "BC E61 Double Spout Portafilter 58mm - Dual Black", "cat": "Portafilters", "sold": 6, "variants": [{"sku": "E61-DS/HBB", "variant": "Default Title", "sold": 6}]}, {"name": "BC Small Milk Jug / Glass Rinser In-Bench", "cat": "Milk Systems", "sold": 6, "variants": [{"sku": "JR-SIB/S", "variant": "Silver", "sold": 4}, {"sku": "JR-SIB/B", "variant": "Matt Black", "sold": 2}]}, {"name": "BC Sunbeam 3 Ear Bottomless Portafilter Black/Rosewood – Limited Edition", "cat": "Portafilters", "sold": 5, "variants": [{"sku": "BSB58-BL/HBWN", "variant": "Default Title", "sold": 5}]}, {"name": "Ceramic Mug 400ml Seasons - Summer", "cat": "Mugs", "sold": 5, "variants": [{"sku": "HM-S/S", "variant": "Default Title", "sold": 5}]}, {"name": "BC Breville 58mm Dual Boiler/Oracle Bottomless Portafilter - Dual Black", "cat": "Portafilters", "sold": 5, "variants": [{"sku": "B58-BL/HBB", "variant": "Default Title", "sold": 5}]}, {"name": "BC E61 Bottomless Portafilter 58mm - Black & Rosewood", "cat": "Portafilters", "sold": 5, "variants": [{"sku": "E61-BL/HBR", "variant": "Default Title", "sold": 5}]}, {"name": "BC E61 Bottomless Portafilter 58mm - Blackwood", "cat": "Portafilters", "sold": 5, "variants": [{"sku": "E61-BL/HBW", "variant": "Default Title", "sold": 5}]}, {"name": "BC Precision DLX H2 Filter Basket Titanium Gold", "cat": "Portafilters", "sold": 5, "variants": [{"sku": "BC-DLXH54/G", "variant": "54mm", "sold": 4}, {"sku": "BC-DLXH58/G", "variant": "58mm", "sold": 1}, {"sku": "BC-DLXH51/G", "variant": "51mm", "sold": 0}]}, {"name": "BC Gaggia 58mm Bottomless / Naked Portafilter", "cat": "Portafilters", "sold": 5, "variants": [{"sku": "G58-BL/HBR", "variant": "Black & Rosewood", "sold": 3}, {"sku": "G58-BL/HBB", "variant": "Dual Black", "sold": 1}, {"sku": "G58-BL/HBW", "variant": "Blackwood", "sold": 1}, {"sku": "G58-BL/HRW", "variant": "Rosewood", "sold": 0}]}, {"name": "BC Large Milk Jug/ Glass Rinser In-Bench", "cat": "Milk Systems", "sold": 4, "variants": [{"sku": "JR-LIB/S", "variant": "Silver", "sold": 4}, {"sku": "JR-LIB/B", "variant": "Matt Black", "sold": 0}]}, {"name": "Loom Ceramic Cup 225ml - Coffee Brown", "cat": "Mugs", "sold": 4, "variants": [{"sku": "YS-HCL/CB", "variant": "Default Title", "sold": 4}]}, {"name": "BC E61 58mm Bottomless Portafilter with DLX Basket Titanium Black", "cat": "Portafilters", "sold": 4, "variants": [{"sku": "BL-EBP/E58", "variant": "Default Title", "sold": 4}]}, {"name": "BC Double Shot Filter Basket 18g - 54mm", "cat": "Portafilters", "sold": 4, "variants": [{"sku": "LY-FB54/18", "variant": "Default Title", "sold": 4}]}, {"name": "BC  Mahogany Tamping Station W1", "cat": "Coffee Maker & Espresso Machine Accessories", "sold": 4, "variants": [{"sku": "LY-TSW1", "variant": "Default Title", "sold": 4}]}, {"name": "BC KitchenAid 58mm Bottomless Portafilter", "cat": "Portafilters", "sold": 4, "variants": [{"sku": "SB3-BL/HBW", "variant": "Blackwood", "sold": 2}, {"sku": "SB3-BL/HRW", "variant": "Rosewood", "sold": 1}, {"sku": "SB3-BL/HBB", "variant": "Dual Black", "sold": 1}, {"sku": "SB3-BL/HBR", "variant": "Black & Rosewood", "sold": 0}]}, {"name": "BC Premium Coffee Hand Grinder V3", "cat": "Coffee Grinders", "sold": 3, "variants": [{"sku": "ON-HGV3", "variant": "Default Title", "sold": 3}]}, {"name": "BC E61 Bottomless Portafilter 58mm - Rosewood", "cat": "Portafilters", "sold": 3, "variants": [{"sku": "E61-BL/HRW", "variant": "Default Title", "sold": 3}]}, {"name": "BC Breville 58mm Dual Boiler/Oracle Double Spout Portafilter - Rosewood", "cat": "Portafilters", "sold": 3, "variants": [{"sku": "B58-DS/HRW", "variant": "Default Title", "sold": 3}]}, {"name": "BC Medium Milk Jug / Glass Rinser In-Bench", "cat": "Milk Systems", "sold": 3, "variants": [{"sku": "JR-MIB/B", "variant": "Matt Black", "sold": 3}, {"sku": "JR-MIB/S", "variant": "Silver", "sold": 0}]}, {"name": "BC Breville 58mm Dual Boiler/Oracle Double Spout Portafilter - Blackwood", "cat": "Portafilters", "sold": 3, "variants": [{"sku": "B58-DS/HBW", "variant": "Default Title", "sold": 3}]}, {"name": "BC Breville 58mm Dual Boiler/Oracle Double Spout Portafilter - Black & Rosewood", "cat": "Portafilters", "sold": 3, "variants": [{"sku": "B58-DS/HBR", "variant": "Default Title", "sold": 3}]}, {"name": "BC E61 Bottomless Portafilter 58mm - Dual Black", "cat": "Portafilters", "sold": 2, "variants": [{"sku": "E61-BL/HBB", "variant": "Default Title", "sold": 2}]}, {"name": "BC Wooden Puck Screen Holder", "cat": "Portafilters", "sold": 2, "variants": [{"sku": "BC-PSWH", "variant": "Puck Screen Holder Walnut", "sold": 2}]}, {"name": "BC SMEG 50's Style 51mm Bottomless Portafilter - ECF02", "cat": "Portafilters", "sold": 2, "variants": [{"sku": "DL3-BLDA/HBB", "variant": "Dual Black", "sold": 2}, {"sku": "DL3-BLDA/HRW", "variant": "Rosewood", "sold": 0}, {"sku": "DL3-BLDA/HBW", "variant": "Blackwood", "sold": 0}, {"sku": "DL3-BLDA/HBR", "variant": "Black & Rosewood", "sold": 0}]}, {"name": "Handmade Coffee Mug 350ml - Ocean Shoreline", "cat": "Mugs", "sold": 2, "variants": [{"sku": "LS-HM/OS", "variant": "Default Title", "sold": 2}]}, {"name": "The Stack Coffee Mug 320ml - Sunrise Desert", "cat": "Mugs", "sold": 2, "variants": [{"sku": "DL-SM/SD", "variant": "Default Title", "sold": 2}]}, {"name": "Loom Ceramic Cup 225ml - Ivory White", "cat": "Mugs", "sold": 2, "variants": [{"sku": "YS-HCL/IW", "variant": "Default Title", "sold": 2}]}, {"name": "Celestial Stoneware Mugs 400ml - Starlight", "cat": "Mugs", "sold": 1, "variants": [{"sku": "QY-CM/SL", "variant": "Default Title", "sold": 1}]}, {"name": "The Stack Coffee Mug 320ml - Castle", "cat": "Mugs", "sold": 1, "variants": [{"sku": "DL-SM/C", "variant": "Default Title", "sold": 1}]}, {"name": "BC Artisan Gooseneck Kettle 900ml Black", "cat": "Electric Kettles", "sold": 1, "variants": [{"sku": "POK900", "variant": "Default Title", "sold": 1}]}, {"name": "BC E61 Double Spout Portafilter 58mm - Blackwood", "cat": "Portafilters", "sold": 1, "variants": [{"sku": "E61-DS/HBW", "variant": "Default Title", "sold": 1}]}, {"name": "Celestial Stoneware Mugs 400ml - Lunar", "cat": "Mugs", "sold": 1, "variants": [{"sku": "QY-CM/L", "variant": "Default Title", "sold": 1}]}, {"name": "MHW Elf Pour Over Coffee Dripper 02", "cat": "Drip Coffee Makers", "sold": 1, "variants": [{"sku": "", "variant": "Clear", "sold": 1}]}, {"name": "BC Mahogany Tamping Station Distributor & Tamper Set W1", "cat": "Coffee Maker & Espresso Machine Accessories", "sold": 0, "variants": [{"sku": "BD-W1/58", "variant": "58mm", "sold": 0}, {"sku": "BD-W1/53", "variant": "53mm", "sold": 0}]}, {"name": "BC Smart Coffee Scale 3.0 Mini", "cat": "Uncategorised", "sold": 0, "variants": [{"sku": "FR-CS3MN", "variant": "Default Title", "sold": 0}]}, {"name": "Handcrafted Ceramic Cup 240ml", "cat": "Coffee & Tea Cups", "sold": 0, "variants": [{"sku": "HC-240/SB", "variant": "Sky Blue", "sold": 0}]}, {"name": "BC Golden Coffee/ Tea Cup Set 200ml", "cat": "Coffee & Tea Cups", "sold": 0, "variants": [{"sku": "", "variant": "White Gold / 80ml ( Espresso Cup )", "sold": 0}, {"sku": "", "variant": "White Gold / 200ml", "sold": 0}]}, {"name": "BC Espresso Tamping Mat 2.0 Black", "cat": "Uncategorised", "sold": 0, "variants": [{"sku": "TF-TMV2/B", "variant": "Default Title", "sold": 0}]}, {"name": "Inventory - Portafilter Heads", "cat": "Uncategorised", "sold": 0, "variants": [{"sku": "SB2-BL", "variant": "Sunbeam 2 Ears Head", "sold": 0}, {"sku": "B54-DS", "variant": "Breville 54mm Double Spout Head", "sold": 0}, {"sku": "E61-BL", "variant": "E61 Bottomless Head", "sold": 0}, {"sku": "B58-DS", "variant": "Breville 58mm Double Spout Head", "sold": 0}, {"sku": "B58-BL", "variant": "Breville 58mm Bottomless Head", "sold": 0}, {"sku": "B54-BL", "variant": "Breville 54mm Bottomless Head", "sold": 0}, {"sku": "G58-BL", "variant": "Gaggia 58mm Head", "sold": 0}, {"sku": "DL2-BL", "variant": "Delonghi 2 Ears", "sold": 0}, {"sku": "SB3-BL", "variant": "Sunbeam 3 Ears Head", "sold": 0}, {"sku": "DL3-BLDA", "variant": "Delonghi 3 ears (Dedica Arte)", "sold": 0}, {"sku": "DL3-BLLS", "variant": "Delonghi 3 ears (La Specialista)", "sold": 0}, {"sku": "E61-DS", "variant": "E61 Double Spout Head", "sold": 0}]}, {"name": "BC Breville Steam Lever Handle Upgrade for Barista Pro", "cat": "Espresso Accessories", "sold": 0, "variants": [{"sku": "", "variant": "Silver", "sold": 0}, {"sku": "", "variant": "Black", "sold": 0}]}, {"name": "BC Coffee Scoop Metal Black", "cat": "free_gift", "sold": 0, "variants": [{"sku": "DS-CMS/B", "variant": "Default Title", "sold": 0}, {"sku": "", "variant": "Coffee Tamper", "sold": 0}, {"sku": "", "variant": "Milk Jug", "sold": 0}]}, {"name": "Gift Code", "cat": "Uncategorised", "sold": 0, "variants": [{"sku": "", "variant": "Default Title", "sold": 0}]}, {"name": "BC Smart coffee scale 3.0", "cat": "Uncategorised", "sold": 0, "variants": [{"sku": "FR-CS3", "variant": "Default Title", "sold": 0}]}, {"name": "TEST - BC Tamping Station V1 Distributor & Tamper Set", "cat": "Coffee Maker & Espresso Machine Accessories", "sold": 0, "variants": [{"sku": "", "variant": "58mm", "sold": 0}, {"sku": "", "variant": "51mm", "sold": 0}, {"sku": "", "variant": "54mm", "sold": 0}]}, {"name": "Inventory - Portafilter Handles", "cat": "Uncategorised", "sold": 0, "variants": [{"sku": "HBB", "variant": "Black/Black", "sold": 0}, {"sku": "HRW", "variant": "Rosewood", "sold": 0}, {"sku": "HBW", "variant": "Blackwood", "sold": 0}, {"sku": "HBR", "variant": "Black/Rosewood", "sold": 0}, {"sku": "HMR", "variant": "Myra", "sold": 0}, {"sku": "HBS", "variant": "Black Silicone", "sold": 0}]}, {"name": "Bincoo Cold Brew Coffee Maker Tritan 600ml", "cat": "Drip Coffee Makers", "sold": 0, "variants": [{"sku": "BC-CB600", "variant": "Default Title", "sold": 0}]}, {"name": "The Stack Coffee Mug 320ml - Midnight Desert", "cat": "Mugs", "sold": 0, "variants": [{"sku": "DL-SM/MD", "variant": "Default Title", "sold": 0}]}, {"name": "Handmade Coffee Mug 350ml - Red Maple", "cat": "Mugs", "sold": 0, "variants": [{"sku": "LS-HM/RD", "variant": "Default Title", "sold": 0}]}, {"name": "BC Pour Over Coffee Glass Server - GX5", "cat": "Coffee Servers", "sold": 0, "variants": [{"sku": "CS-GX5", "variant": "02 - 500ml", "sold": 0}]}, {"name": "Pour Over Coffee Stand Rosewood & Brass Set", "cat": "Drip Coffee Makers", "sold": 0, "variants": [{"sku": "POSS", "variant": "Default Title", "sold": 0}]}, {"name": "BC Espresso Shot Glass Double-Spouted Wood", "cat": "Coffee Dosers", "sold": 0, "variants": [{"sku": "ON-EGW", "variant": "Default Title", "sold": 0}]}, {"name": "Handcrafted Coffee Mug 350ml - Day & Night Set", "cat": "Mugs", "sold": 0, "variants": [{"sku": "QF-DN/D+QF-DN/N", "variant": "Default Title", "sold": 0}]}, {"name": "BC Coffee Tamping Station V1", "cat": "Coffee Maker & Espresso Machine Accessories", "sold": 0, "variants": [{"sku": "ON-TSV1", "variant": "Default Title", "sold": 0}]}, {"name": "BC Coffee Walnut Top Press Tamper, Distributor & Tamping Mat Set", "cat": "Coffee Maker & Espresso Machine Accessories", "sold": 0, "variants": [{"sku": "BCS-WM/54", "variant": "54mm", "sold": 0}, {"sku": "BCS-WM/58", "variant": "58mm", "sold": 0}]}, {"name": "BC  Mahogany Tamping Station & Knock Box Set W2", "cat": "Coffee Maker & Espresso Machine Accessories", "sold": 0, "variants": [{"sku": "BD-W2/53", "variant": "54mm", "sold": 0}, {"sku": "BD-W2/53", "variant": "53mm/ 54mm", "sold": 0}, {"sku": "BD-W2/51", "variant": "51mm", "sold": 0}, {"sku": "BD-W2/58", "variant": "58mm", "sold": 0}]}, {"name": "Cancelled - BC De'Longhi Bottomless Portafilter Black/Rosewood", "cat": "Uncategorised", "sold": 0, "variants": [{"sku": "BDL51-BL/HBWN", "variant": "Default Title", "sold": 0}]}, {"name": "BC Cold Brew Coffee Maker Tritan 600ml", "cat": "Uncategorised", "sold": 0, "variants": [{"sku": "GY-CB600", "variant": "Default Title", "sold": 0}]}, {"name": "BC Coffee Shot Glass Double-Spouted", "cat": "Coffee Dosers", "sold": 0, "variants": [{"sku": "ESG", "variant": "Default Title", "sold": 0}]}, {"name": "Pour Over Coffee Stand Natural Wood", "cat": "Drip Coffee Makers", "sold": 0, "variants": [{"sku": "POS-BCW", "variant": "Default Title", "sold": 0}]}, {"name": "V60 Pour Over Coffee Filter Papers 2 Cup", "cat": "Coffee Filters", "sold": 0, "variants": [{"sku": "FP100", "variant": "100pcs", "sold": 0}]}, {"name": "BC Over-Cup Filter Coffee Bag", "cat": "Coffee Dosers", "sold": 0, "variants": [{"sku": "BC-FB", "variant": "Default Title", "sold": 0}]}, {"name": "BC E61 Double Spout Portafilter 58mm - Black & Rosewood", "cat": "Portafilters", "sold": 0, "variants": [{"sku": "E61-DS/HBR", "variant": "Default Title", "sold": 0}]}, {"name": "BC Dosing Cup Black 58mm", "cat": "Uncategorised", "sold": 0, "variants": [{"sku": "BL-DC/B58", "variant": "Default Title", "sold": 0}]}, {"name": "BC Gravity Distributor Walnut Top", "cat": "Coffee Maker & Espresso Machine Accessories", "sold": 0, "variants": [{"sku": "ON-GDW58", "variant": "58mm", "sold": 0}, {"sku": "ON-GDW53", "variant": "53mm", "sold": 0}]}, {"name": "BC Portafilter Tamping Stand", "cat": "Uncategorised", "sold": 0, "variants": [{"sku": "BL-PTS/B", "variant": "Default Title", "sold": 0}]}, {"name": "Pour Over Set Filter Coffee Kit", "cat": "Drip Coffee Makers", "sold": 0, "variants": [{"sku": "POS1", "variant": "Default Title", "sold": 0}]}, {"name": "BC Coffee Extract Chilling Rock", "cat": "Coffee Maker & Espresso Machine Accessories", "sold": 0, "variants": [{"sku": "ECR", "variant": "Default Title", "sold": 0}]}, {"name": "BC E61 58mm Bottomless Portafilter Black/Rosewood", "cat": "Uncategorised", "sold": 0, "variants": [{"sku": "BE61-BL/HBWN", "variant": "Default Title", "sold": 0}]}, {"name": "BC Coffee Distributor Walnut Top", "cat": "Coffee Maker & Espresso Machine Accessories", "sold": 0, "variants": [{"sku": "ON-DW/58", "variant": "58mm", "sold": 0}, {"sku": "ON-DW/53", "variant": "53mm", "sold": 0}]}, {"name": "BC E61 Double Spout Portafilter 58mm - Rosewood", "cat": "Portafilters", "sold": 0, "variants": [{"sku": "E61-DS/HRW", "variant": "Default Title", "sold": 0}]}, {"name": "BC Pour Over Coffee Stand Sapele wood & Brass", "cat": "Drip Coffee Makers", "sold": 0, "variants": [{"sku": "", "variant": "Default Title", "sold": 0}]}, {"name": "BC Vacuum Sealed Coffee Canister 900ml", "cat": "Food Storage Containers", "sold": 0, "variants": [{"sku": "", "variant": "Single", "sold": 0}, {"sku": "", "variant": "Pack of Four", "sold": 0}, {"sku": "", "variant": "Pack of Two", "sold": 0}]}, {"name": "BC Mahogany Tamping Station W3", "cat": "Coffee Maker & Espresso Machine Accessories", "sold": 0, "variants": [{"sku": "BL-TSW3/WN", "variant": "Default Title", "sold": 0}]}, {"name": "BC Barista Coffee Vacuum Cleaner", "cat": "Uncategorised", "sold": 0, "variants": [{"sku": "SL-VC/B", "variant": "Default Title", "sold": 0}]}, {"name": "BC Gravity Distributor Walnut", "cat": "Coffee Maker & Espresso Machine Accessories", "sold": 0, "variants": [{"sku": "BL-GDW/58", "variant": "58.35mm", "sold": 0}, {"sku": "BL-GDW/51", "variant": "51mm", "sold": 0}, {"sku": "BL-GDW/53", "variant": "53.35mm", "sold": 0}]}, {"name": "Ceramic Mug 400ml Seasons", "cat": "Mugs", "sold": 0, "variants": [{"sku": "HM-S/S+HM-S/W+HM-S/A", "variant": "Set of 3 ( Summer/Winter/Autumn)", "sold": 0}, {"sku": "HM-S/S", "variant": "Summer", "sold": 0}, {"sku": "HM-S/A", "variant": "Autumn", "sold": 0}, {"sku": "HM-S/W", "variant": "Winter", "sold": 0}]}, {"name": "BC Vacuum Sealed Coffee Canister 1200ml", "cat": "Food Storage Containers", "sold": 0, "variants": [{"sku": "", "variant": "Pack of Two", "sold": 0}, {"sku": "", "variant": "Single", "sold": 0}]}, {"name": "BC Airtight Vacuum Canister Black 1000ml", "cat": "Uncategorised", "sold": 0, "variants": [{"sku": "EL-VC/B1000", "variant": "Default Title", "sold": 0}]}, {"name": "Coffee Bean Tubes Set 22g", "cat": "Coffee Dosers", "sold": 0, "variants": [{"sku": "ON-BT/12", "variant": "12 Tubes Set", "sold": 0}]}, {"name": "BC Cold Brew Coffee Maker 1.2L", "cat": "Drip Coffee Makers", "sold": 0, "variants": [{"sku": "", "variant": "Default Title", "sold": 0}]}, {"name": "BC Coffee Filter Drip Bags", "cat": "Uncategorised", "sold": 0, "variants": [{"sku": "ZJ-DB/20", "variant": "Default Title", "sold": 0}]}, {"name": "BC Coffee Tamping Station V1 Ultimate Set", "cat": "Coffee Maker & Espresso Machine Accessories", "sold": 0, "variants": [{"sku": "USV1-51", "variant": "51mm", "sold": 0}, {"sku": "USV1-58", "variant": "58mm", "sold": 0}, {"sku": "USV1-54", "variant": "54mm", "sold": 0}]}, {"name": "BC Self-Levelling Coffee Press Tamper Walnut", "cat": "Coffee Maker & Espresso Machine Accessories", "sold": 0, "variants": [{"sku": "LY-PTW/58", "variant": "58.35mm", "sold": 0}, {"sku": "LY-PTW/53", "variant": "53mm", "sold": 0}]}, {"name": "BC Jug Rinser Medium Black", "cat": "Uncategorised", "sold": 0, "variants": [{"sku": "BL-MJR/B", "variant": "Default Title", "sold": 0}]}, {"name": "Ceramic Coffee Cup Glaze 220ml - Forest", "cat": "Mugs", "sold": 0, "variants": [{"sku": "DHBL-FM-2", "variant": "Set of Two", "sold": 0}, {"sku": "DHBL-FM-1", "variant": "Single Forest Cup", "sold": 0}]}, {"name": "Ceramic Mug 400ml Seasons - Winter", "cat": "Mugs", "sold": 0, "variants": [{"sku": "HM-S/W", "variant": "Default Title", "sold": 0}]}, {"name": "BC Mahogany Tamping Station & Knock Box W2", "cat": "Coffee Maker & Espresso Machine Accessories", "sold": 0, "variants": [{"sku": "BL-TSW2", "variant": "Default Title", "sold": 0}]}, {"name": "TIMEMORE BLACK MIRROR BASIC Plus 2.0", "cat": "Digital Scales", "sold": 0, "variants": [{"sku": "TM-BM2", "variant": "Default Title", "sold": 0}]}, {"name": "Bincoo Coffee Knock Box Black", "cat": "Coffee Maker & Espresso Machine Accessories", "sold": 0, "variants": [{"sku": "BC-KB", "variant": "Default Title", "sold": 0}]}, {"name": "BC Coffee Tamping Station R1", "cat": "Coffee Maker & Espresso Machine Accessories", "sold": 0, "variants": [{"sku": "", "variant": "Default Title", "sold": 0}]}, {"name": "BC E61 58mm Bottomless Portafilter Black/Walnut - Limited Edition", "cat": "Uncategorised", "sold": 0, "variants": [{"sku": "BE58-BL/HBWN", "variant": "Default Title", "sold": 0}, {"sku": "BE58-BL/HBWN + BL-TW/58", "variant": "Portafilter + Tamper", "sold": 0}]}, {"name": "BC Jug Rinser Medium Silver", "cat": "Uncategorised", "sold": 0, "variants": [{"sku": "BL-MJR/S", "variant": "Default Title", "sold": 0}]}, {"name": "BC Breville Double Spout Portafilter 54mm - Black & Rosewood", "cat": "Portafilters", "sold": 0, "variants": [{"sku": "B54-DS/HBR", "variant": "Default Title", "sold": 0}]}, {"name": "BC Glass Coffee Dripper with Wooden Ring", "cat": "Drip Coffee Makers", "sold": 0, "variants": [{"sku": "", "variant": "Default Title", "sold": 0}]}, {"name": "BC Milk Jug Rinser Bench Top Black", "cat": "Uncategorised", "sold": 0, "variants": [{"sku": "JR-IBB/M", "variant": "Medium", "sold": 0}]}, {"name": "BC Jug Rinser Small Silver", "cat": "Uncategorised", "sold": 0, "variants": [{"sku": "BL-SJR/S", "variant": "Default Title", "sold": 0}]}, {"name": "BC Jug Rinser Sprint Jet Metal", "cat": "Uncategorised", "sold": 0, "variants": [{"sku": "BL-SJM", "variant": "Default Title", "sold": 0}]}, {"name": "BC Jug Rinser Spinjet Metal Parts Replacement", "cat": "Milk Systems", "sold": 0, "variants": [{"sku": "", "variant": "Default Title", "sold": 0}]}, {"name": "BC Jug Rinser Small Black", "cat": "Uncategorised", "sold": 0, "variants": [{"sku": "BL-SJR/B", "variant": "Default Title", "sold": 0}]}, {"name": "Handcrafted Coffee Mug 350ml - Day", "cat": "Mugs", "sold": 0, "variants": [{"sku": "QF-DN/D", "variant": "Default Title", "sold": 0}]}, {"name": "Handcrafted Coffee Mug 350ml - Night", "cat": "Mugs", "sold": 0, "variants": [{"sku": "QF-DN/N", "variant": "Default Title", "sold": 0}]}, {"name": "Espresso Shot Glass", "cat": "free_gift", "sold": 0, "variants": [{"sku": "ON-EGW", "variant": "Default Title", "sold": 0}]}, {"name": "BC Breville Dosing Cup Black 54mm", "cat": "Uncategorised", "sold": 0, "variants": [{"sku": "BL-BDC/B54", "variant": "Default Title", "sold": 0}]}, {"name": "BC Airtight Vacuum Canister Black 1600ml", "cat": "Food Storage Containers", "sold": 0, "variants": [{"sku": "EL-VC/B1600", "variant": "Default Title", "sold": 0}]}]</script>
+<script>
+(function(){
+
+var RAW      = JSON.parse(document.getElementById('J-inv').textContent);
+var BUNDLES  = JSON.parse(document.getElementById('J-bun').textContent);
+var CSKUS    = JSON.parse(document.getElementById('J-comp').textContent);
+var ASKUS    = JSON.parse(document.getElementById('J-allsku').textContent);
+var PICKER   = JSON.parse(document.getElementById('J-picker').textContent);
+
+var PERIOD=30, PGSZ=30;
+var sortMode='sold', activePill='', curPage=0, expanded={}, curTab='stock', bundleAdj={};
+var reorderExpanded={};
+var incomingStock={};  /* sku -> incoming qty from Transfers CSV */
+var invFileName='Inventory_sold_daily_by_product_-_2026-03-11_-_2026-04-10.csv';
+var bunFileName='variants-a3f271-45_myshopify_com.csv';
+var nextBid=9000;
+
+var SORDER=['STOCKOUT','CRITICAL','BELOW','HEALTHY','HIGH','OVER','NO DATA'];
+var SC={
+  STOCKOUT:{bar:'#bbb',    pc:'p-STOCKOUT',bc:'badge-STOCKOUT'},
+  CRITICAL:{bar:'#e24b4a', pc:'p-CRITICAL', bc:'badge-CRITICAL'},
+  BELOW:   {bar:'#ef9f27', pc:'p-BELOW',    bc:'badge-BELOW'},
+  HEALTHY: {bar:'#63a029', pc:'p-HEALTHY',  bc:'badge-HEALTHY'},
+  HIGH:    {bar:'#378add', pc:'p-HIGH',     bc:'badge-HIGH'},
+  OVER:    {bar:'#1d9e75', pc:'p-OVER',     bc:'badge-OVER'},
+  'NO DATA':{bar:'#ccc',   pc:'p-NODATA',   bc:'badge-NODATA'}
+};
+
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function gD(){return parseInt(document.getElementById('dw').value)||24;}
+function gLT(){return parseInt(document.getElementById('lt').value)||0;}
+function getSt(w,d){
+  if(w===null)return 'NO DATA'; if(w===0)return 'STOCKOUT';
+  if(w<d*.25)return 'CRITICAL'; if(w<d*.75)return 'BELOW';
+  if(w<=d*1.1)return 'HEALTHY'; if(w<=d*1.5)return 'HIGH';
+  return 'OVER';
+}
+function cW(sold,soh){
+  if(soh===null||soh===undefined)return null;
+  if(sold===0)return soh>0?999:null;
+  return parseFloat((soh/(sold/PERIOD*7)).toFixed(1));
+}
+function fW(w){return w===null?'\u2014':w===999?'\u221e':String(w);}
+function wR(sold){return sold/PERIOD*7;}
+function mkBar(w,d){
+  var st=getSt(w,d),col=SC[st].bar,n=22,fc=w===null?0:Math.round(Math.min(w/(d*2),1)*n),h='<div class="bw">';
+  for(var i=0;i<n;i++)h+='<div class="bsq" style="background:'+(i<fc?col:'#e8e5df')+'"></div>';
+  return h+'</div>';
+}
+
+/* ── Group RAW into products ── */
+function buildGroups(){
+  var map=Object.create(null);
+  for(var i=0;i<RAW.length;i++){
+    var row=RAW[i], pname=row[0], variant=row[1], sku=row[2], category=row[3], sold=row[4], soh=row[5];
+    if(!map[pname])map[pname]={name:pname,cat:category,skus:[],vars:[],sold:0,soh:0};
+    map[pname].sold+=sold; map[pname].soh+=soh;
+    if(sku&&map[pname].skus.indexOf(sku)===-1)map[pname].skus.push(sku);
+    map[pname].vars.push({name:variant,sku:sku,sold:sold,soh:soh});
+  }
+  var list=[];
+  for(var key in map){
+    var prod=map[key],extra=0;
+    for(var si=0;si<prod.skus.length;si++)if(bundleAdj[prod.skus[si]])extra+=bundleAdj[prod.skus[si]];
+    prod.bundleAdj=extra; prod.soldAdj=prod.sold+extra; list.push(prod);
+  }
+  return list;
+}
+
+function getLiveSold(sku){
+  /* Always compute bundle sold live from RAW so new CSV uploads reflect correctly */
+  var total=0;
+  for(var i=0;i<RAW.length;i++) if(RAW[i][2]===sku) total+=RAW[i][4];
+  return total;
+}
+
+function getIncoming(sku){
+  /* Returns total incoming quantity for a SKU from uploaded Transfers CSV */
+  return incomingStock[sku]||0;
+}
+
+function getFilt(){
+  var desired=gD(),q=document.getElementById('srch').value.toLowerCase();
+  var catF=document.getElementById('catf').value, stF=document.getElementById('stf').value||activePill;
+  return buildGroups().filter(function(p){
+    if(q&&p.name.toLowerCase().indexOf(q)===-1&&p.skus.join(' ').toLowerCase().indexOf(q)===-1)return false;
+    if(catF&&p.cat!==catF)return false;
+    if(stF&&getSt(cW(p.soldAdj,p.soh),desired)!==stF)return false;
+    return true;
+  }).sort(function(a,b){
+    return sortMode==='sold'?b.soldAdj-a.soldAdj:sortMode==='az'?a.name.localeCompare(b.name):a.cat.localeCompare(b.cat);
+  });
+}
+
+/* ── Pills ── */
+function renderPills(){
+  var desired=gD(),all=buildGroups(),cnt={STOCKOUT:0,CRITICAL:0,BELOW:0,HEALTHY:0,HIGH:0,OVER:0,'NO DATA':0};
+  for(var i=0;i<all.length;i++)cnt[getSt(cW(all[i].soldAdj,all[i].soh),desired)]++;
+  var total=all.length,html='';
+  for(var j=0;j<SORDER.length;j++){
+    var st=SORDER[j],pct=total?Math.round(cnt[st]/total*100):0;
+    html+='<span class="pill '+SC[st].pc+(activePill===st?' active':'')+'" data-st="'+esc(st)+'">'+cnt[st]+' '+st+' ('+pct+'%)</span>';
+  }
+  document.getElementById('pills').innerHTML=html;
+  document.getElementById('ititle').textContent='Inventory ('+total+' products)';
+  var pills=document.querySelectorAll('.pill');
+  for(var k=0;k<pills.length;k++){
+    (function(pill){pill.addEventListener('click',function(){
+      var st=this.getAttribute('data-st');
+      activePill=(activePill===st)?'':st;
+      document.getElementById('stf').value=''; curPage=0; renderPills(); renderStock();
+    });})(pills[k]);
+  }
+}
+
+/* ── Stock cover ── */
+function renderStock(){
+  var desired=gD(),filtered=getFilt(),total=filtered.length;
+  var start=curPage*PGSZ,end=Math.min(start+PGSZ,total);
+  document.getElementById('pgi').textContent=(start+1)+'\u2013'+end+' of '+total;
+  document.getElementById('pgprev').disabled=(curPage===0);
+  document.getElementById('pgnext').disabled=(end>=total);
+  var html='';
+  for(var i=start;i<end;i++){
+    var prod=filtered[i],w,st,cfg,hV,isE,sk,adj,prodInc,sohInc,wInc,stInc,cfgInc,incCell;
+    hV=prod.vars.length>1; isE=!!expanded[prod.name]; sk=prod.skus[0]||'\u2014';
+    adj=prod.bundleAdj>0?'<span class="atag">+'+prod.bundleAdj+'</span>':'\u2014';
+    /* Incoming for this product: sum all variant SKUs */
+    prodInc=0; for(var si2=0;si2<prod.skus.length;si2++) prodInc+=getIncoming(prod.skus[si2]);
+    sohInc=prod.soh+prodInc;
+    /* Use SOH+Incoming for status and weeks */
+    wInc=cW(prod.soldAdj,sohInc); stInc=getSt(wInc,desired); cfgInc=SC[stInc];
+    incCell=prodInc>0?'<span style="color:#1255a0;font-weight:600">+'+prodInc.toLocaleString()+'</span>':'\u2014';
+    html+='<tr>'+
+      '<td><button class="xb" data-pn="'+esc(prod.name)+'">'+(hV?(isE?'&#9660;':'&#9654;'):'')+
+      '</button></td>'+
+      '<td><strong>'+esc(prod.name)+'</strong>'+(hV?'<span style="font-size:10px;color:#aaa;margin-left:4px">('+prod.vars.length+')</span>':'')+
+      '</td>'+
+      '<td><span class="skum">'+esc(sk)+'</span></td>'+
+      '<td style="color:#888;font-size:11.5px">'+esc(prod.cat)+'</td>'+
+      '<td style="text-align:right;font-weight:600">'+prod.sold.toLocaleString()+'</td>'+
+      '<td style="text-align:right">'+adj+'</td>'+
+      '<td style="text-align:right">'+prod.soh.toLocaleString()+'</td>'+
+      '<td style="text-align:right">'+incCell+'</td>'+
+      '<td style="text-align:right;font-weight:600'+(prodInc>0?';color:#1255a0':'')+'">'+(prodInc>0?sohInc.toLocaleString():prod.soh.toLocaleString())+'</td>'+
+      '<td><span class="badge '+cfgInc.bc+'">'+stInc+'</span></td>'+
+      '<td>'+mkBar(wInc,desired)+'</td>'+
+      '<td style="text-align:right;font-weight:600">'+fW(wInc)+'</td></tr>';
+    if(isE&&hV){
+      for(var vi=0;vi<prod.vars.length;vi++){
+        var vr=prod.vars[vi],va=bundleAdj[vr.sku]||0;
+        var vInc=getIncoming(vr.sku),vSohInc=(vr.soh||0)+vInc;
+        var vw=cW(vr.sold+va,vSohInc),vs=getSt(vw,desired),vc=SC[vs];
+        var vIncCell=vInc>0?'<span style="color:#1255a0;font-weight:600">+'+vInc+'</span>':'\u2014';
+        html+='<tr class="vr">'+
+          '<td></td>'+
+          '<td style="padding-left:20px;color:#666;font-size:11.5px">'+esc(vr.name)+'</td>'+
+          '<td><span class="skum">'+esc(vr.sku||'\u2014')+'</span></td><td></td>'+
+          '<td style="text-align:right">'+vr.sold+'</td>'+
+          '<td style="text-align:right">'+(va>0?'<span class="atag">+'+va+'</span>':'\u2014')+'</td>'+
+          '<td style="text-align:right">'+(vr.soh!==null?vr.soh:'\u2014')+'</td>'+
+          '<td style="text-align:right">'+vIncCell+'</td>'+
+          '<td style="text-align:right'+(vInc>0?';color:#1255a0;font-weight:600':'')+'">'+(vInc>0?vSohInc:(vr.soh||0))+'</td>'+
+          '<td><span class="badge '+vc.bc+'" style="font-size:10px">'+vs+'</span></td>'+
+          '<td>'+mkBar(vw,desired)+'</td>'+
+          '<td style="text-align:right">'+fW(vw)+'</td></tr>';
+      }
+    }
+  }
+  document.getElementById('sbody').innerHTML=html;
+  var xbs=document.querySelectorAll('.xb');
+  for(var b=0;b<xbs.length;b++){
+    (function(btn){btn.addEventListener('click',function(){
+      var pn=this.getAttribute('data-pn'); expanded[pn]=!expanded[pn]; renderStock();
+    });})(xbs[b]);
+  }
+}
+
+function stat(label,val,color){
+  return '<div class="rstat"><div class="rsl">'+label+'</div><div class="rsv"'+(color?' style="color:'+color+'"':'')+'>'+val+'</div></div>';
+}
+
+function renderReorder(){
+  var desired=gD(),lt=gLT(),needs=[],groups=buildGroups();
+  for(var gi=0;gi<groups.length;gi++){
+    var prod=groups[gi];
+    if(prod.vars.length<=1){
+      /* Single variant */
+      var pInc=0; for(var si3=0;si3<prod.skus.length;si3++) pInc+=getIncoming(prod.skus[si3]);
+      var w=cW(prod.soldAdj,prod.soh+pInc),st=getSt(w,desired);
+      if(st==='STOCKOUT'||st==='CRITICAL'||st==='BELOW'){
+        var rate=wR(prod.soldAdj),tSOH=Math.ceil((desired+lt)*rate),qty=Math.max(0,tSOH-prod.soh-pInc);
+        needs.push({isGroup:false,name:prod.name,sku:prod.skus[0]||'\u2014',cat:prod.cat,
+          soldAdj:prod.soldAdj,bundleAdj:prod.bundleAdj,soh:prod.soh,incoming:pInc,
+          w:w,st:st,rate:rate,tSOH:tSOH,qty:qty,vars:[]});
+      }
+    } else {
+      /* Multi-variant */
+      var varNeeds=[];
+      for(var vi=0;vi<prod.vars.length;vi++){
+        var vr=prod.vars[vi],va=bundleAdj[vr.sku]||0,vsold=vr.sold+va;
+        var vInc2=getIncoming(vr.sku);
+        var vw=cW(vsold,vr.soh+vInc2),vst=getSt(vw,desired);
+        if(vst==='STOCKOUT'||vst==='CRITICAL'||vst==='BELOW'){
+          var vrate=wR(vsold),vtSOH=Math.ceil((desired+lt)*vrate),vqty=Math.max(0,vtSOH-vr.soh-vInc2);
+          varNeeds.push({variant:vr.name,sku:vr.sku||'\u2014',sold:vr.sold,soldAdj:vsold,
+            bundleAdj:va,soh:vr.soh,incoming:vInc2,w:vw,st:vst,rate:vrate,tSOH:vtSOH,qty:vqty});
+        }
+      }
+      if(varNeeds.length>0){
+        var stOrder={STOCKOUT:0,CRITICAL:1,BELOW:2};
+        var worstSt=varNeeds[0].st;
+        for(var vi2=0;vi2<varNeeds.length;vi2++) if((stOrder[varNeeds[vi2].st]||9)<(stOrder[worstSt]||9)) worstSt=varNeeds[vi2].st;
+        var totalQty=0; for(var vi3=0;vi3<varNeeds.length;vi3++) totalQty+=varNeeds[vi3].qty;
+        needs.push({isGroup:true,name:prod.name,sku:prod.skus[0]||'\u2014',cat:prod.cat,
+          soldAdj:prod.soldAdj,bundleAdj:prod.bundleAdj,soh:prod.soh,st:worstSt,
+          totalQty:totalQty,vars:varNeeds});
+      }
+    }
+  }
+  needs.sort(function(a,b){
+    var o={STOCKOUT:0,CRITICAL:1,BELOW:2};
+    return(o[a.st]||9)-(o[b.st]||9)||b.soldAdj-a.soldAdj;
+  });
+  var totalQtyAll=0; for(var ni=0;ni<needs.length;ni++) totalQtyAll+=(needs[ni].isGroup?needs[ni].totalQty:needs[ni].qty);
+  document.getElementById('rsumm').innerHTML=
+    stat('SKUs to reorder',needs.length)+
+    stat('Total units needed',totalQtyAll.toLocaleString())+
+    stat('Stockout',needs.filter(function(n){return n.st==='STOCKOUT';}).length,'#555')+
+    stat('Critical',needs.filter(function(n){return n.st==='CRITICAL';}).length,'#b03030')+
+    stat('Below target',needs.filter(function(n){return n.st==='BELOW';}).length,'#8a5a00');
+  var html=needs.length===0
+    ?'<tr><td colspan="10" style="text-align:center;padding:2rem;color:#aaa">No products need reordering at current settings.</td></tr>'
+    :'';
+  for(var ni=0;ni<needs.length;ni++){
+    var n=needs[ni],cfg=SC[n.st];
+    if(!n.isGroup){
+      var adjTag=n.bundleAdj>0?'<span class="atag" style="font-size:9px;margin-left:3px">+'+n.bundleAdj+' bndl</span>':'';
+      var nIncCell=n.incoming>0?'<span style="color:#1255a0;font-weight:600">+'+n.incoming.toLocaleString()+'</span>':'\u2014';
+      html+='<tr style="background:#fffbf5">'+
+        '<td><button class="xb" style="visibility:hidden"></button><strong>'+esc(n.name)+'</strong></td>'+
+        '<td><span class="skum">'+esc(n.sku)+'</span></td>'+
+        '<td style="color:#888;font-size:11.5px">'+esc(n.cat)+'</td>'+
+        '<td><span class="badge '+cfg.bc+'">'+n.st+'</span></td>'+
+        '<td style="text-align:right">'+(n.rate>0?n.rate.toFixed(1):'\u2014')+adjTag+'</td>'+
+        '<td style="text-align:right">'+n.soh.toLocaleString()+'</td>'+
+        '<td style="text-align:right">'+nIncCell+'</td>'+
+        '<td style="text-align:right">'+fW(n.w)+'</td>'+
+        '<td style="text-align:right"><span class="rbadge">'+n.qty.toLocaleString()+'</span></td>'+
+        '<td style="text-align:right">'+n.tSOH.toLocaleString()+'</td></tr>';
+    } else {
+      var isExp=!!reorderExpanded[n.name];
+      html+='<tr class="rorder-grp" style="background:#fffbf5;cursor:pointer" data-rname="'+esc(n.name)+'">'+
+        '<td><button class="xb">'+(isExp?'&#9660;':'&#9654;')+'</button><strong>'+esc(n.name)+'</strong>'+
+        '<span style="font-size:10px;color:#aaa;margin-left:4px">('+n.vars.length+' variants)</span></td>'+
+        '<td><span class="skum">'+esc(n.sku)+'</span></td>'+
+        '<td style="color:#888;font-size:11.5px">'+esc(n.cat)+'</td>'+
+        '<td><span class="badge '+cfg.bc+'">'+n.st+'</span></td>'+
+        '<td style="text-align:right;color:#aaa">\u2014</td>'+
+        '<td style="text-align:right;color:#aaa">\u2014</td>'+
+        '<td style="text-align:right;color:#aaa">\u2014</td>'+
+        '<td style="text-align:right;color:#aaa">\u2014</td>'+
+        '<td style="text-align:right"><span class="rbadge">'+n.totalQty.toLocaleString()+'</span></td>'+
+        '<td style="text-align:right;color:#aaa">\u2014</td></tr>';
+      if(isExp){
+        for(var vi4=0;vi4<n.vars.length;vi4++){
+          var vr2=n.vars[vi4],vc2=SC[vr2.st];
+          var vadjTag=vr2.bundleAdj>0?'<span class="atag" style="font-size:9px;margin-left:3px">+'+vr2.bundleAdj+' bndl</span>':'';
+          var vrIncCell=vr2.incoming>0?'<span style="color:#1255a0;font-weight:600">+'+vr2.incoming+'</span>':'\u2014';
+          html+='<tr style="background:#faf8f0">'+
+            '<td style="padding-left:28px;color:#555;font-size:11.5px">'+esc(vr2.variant)+'</td>'+
+            '<td><span class="skum">'+esc(vr2.sku)+'</span></td><td></td>'+
+            '<td><span class="badge '+vc2.bc+'" style="font-size:10px">'+vr2.st+'</span></td>'+
+            '<td style="text-align:right">'+(vr2.rate>0?vr2.rate.toFixed(1):'\u2014')+vadjTag+'</td>'+
+            '<td style="text-align:right">'+vr2.soh.toLocaleString()+'</td>'+
+            '<td style="text-align:right">'+vrIncCell+'</td>'+
+            '<td style="text-align:right">'+fW(vr2.w)+'</td>'+
+            '<td style="text-align:right"><span class="rbadge">'+vr2.qty.toLocaleString()+'</span></td>'+
+            '<td style="text-align:right">'+vr2.tSOH.toLocaleString()+'</td></tr>';
+        }
+      }
+    }
+  }
+  document.getElementById('rbody').innerHTML=html;
+  document.querySelectorAll('tr.rorder-grp').forEach(function(tr){
+    tr.addEventListener('click',function(){
+      var nm=this.getAttribute('data-rname');
+      reorderExpanded[nm]=!reorderExpanded[nm];
+      renderReorder();
+    });
+  });
+}
+
+function exportCSV(){
+  var desired=gD(),lt=gLT(),rows=[['Product','Variant','SKU','Category','Status','Weekly rate','SOH','Weeks left','Reorder qty','Target SOH']];
+  var groups=buildGroups();
+  for(var gi=0;gi<groups.length;gi++){
+    var prod=groups[gi];
+    if(prod.vars.length<=1){
+      var w=cW(prod.soldAdj,prod.soh),st=getSt(w,desired);
+      if(st==='STOCKOUT'||st==='CRITICAL'||st==='BELOW'){
+        var rate=wR(prod.soldAdj),tSOH=Math.ceil((desired+lt)*rate),qty=Math.max(0,tSOH-prod.soh);
+        rows.push([prod.name,prod.vars.length?prod.vars[0].name:'',prod.skus[0]||'',prod.cat,st,rate.toFixed(2),prod.soh,fW(w),qty,tSOH]);
+      }
+    } else {
+      for(var vi=0;vi<prod.vars.length;vi++){
+        var vr=prod.vars[vi],va=bundleAdj[vr.sku]||0,vsold=vr.sold+va;
+        var vw=cW(vsold,vr.soh),vst=getSt(vw,desired);
+        if(vst==='STOCKOUT'||vst==='CRITICAL'||vst==='BELOW'){
+          var vrate=wR(vsold),vtSOH=Math.ceil((desired+lt)*vrate),vqty=Math.max(0,vtSOH-vr.soh);
+          rows.push([prod.name,vr.name,vr.sku||'',prod.cat,vst,vrate.toFixed(2),vr.soh,fW(vw),vqty,vtSOH]);
+        }
+      }
+    }
+  }
+  var csv=rows.map(function(r){return r.map(function(c){return '"'+String(c).replace(/"/g,'""')+'"';}).join(',');}).join('\n');
+  var a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download='reorder_list.csv'; a.click();
+}
+
+/* ── Size mix ── */
+function renderSize(){
+  var html='',groups=buildGroups();
+  for(var i=0;i<groups.length;i++){
+    var prod=groups[i]; if(prod.vars.length<2)continue;
+    var total=0,mx=1;
+    for(var v=0;v<prod.vars.length;v++){total+=prod.vars[v].soh||0;if((prod.vars[v].soh||0)>mx)mx=prod.vars[v].soh;}
+    var bars='';
+    for(var v=0;v<prod.vars.length;v++){
+      var vr=prod.vars[v],ht=Math.max(Math.round((vr.soh||0)/mx*36),2);
+      bars+='<div style="display:flex;flex-direction:column;align-items:center;gap:1px;min-width:30px">'+
+        '<div style="width:22px;height:'+ht+'px;background:#63a029;border-radius:2px 2px 0 0;align-self:flex-end"></div>'+
+        '<div style="font-size:9px;color:#aaa;text-align:center;max-width:36px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">'+esc(vr.name)+'</div>'+
+        '<div style="font-size:9px;font-weight:600">'+(vr.soh!==null?vr.soh:0)+'</div></div>';
+    }
+    html+='<tr><td style="font-weight:600;font-size:12px">'+esc(prod.name)+'</td>'+
+      '<td><span class="skum">'+esc(prod.skus[0]||'\u2014')+'</span></td>'+
+      '<td style="color:#888;font-size:11.5px">'+esc(prod.cat)+'</td>'+
+      '<td><div style="display:flex;align-items:flex-end;gap:3px;padding:3px 0">'+bars+'</div></td>'+
+      '<td style="text-align:right;font-weight:600">'+total.toLocaleString()+'</td></tr>';
+  }
+  document.getElementById('szbody').innerHTML=html;
+}
+
+/* ── Category mix ── */
+function renderCat(){
+  var desired=gD(),catMap=Object.create(null),groups=buildGroups();
+  for(var i=0;i<groups.length;i++){
+    var prod=groups[i],catName=prod.cat;
+    if(!catMap[catName])catMap[catName]={n:0,sold:0,soh:0,ws:[],sts:{}};
+    catMap[catName].n++; catMap[catName].sold+=prod.soldAdj; catMap[catName].soh+=prod.soh;
+    var w=cW(prod.soldAdj,prod.soh); if(w!==null&&w!==999)catMap[catName].ws.push(w);
+    var st=getSt(w,desired); catMap[catName].sts[st]=(catMap[catName].sts[st]||0)+1;
+  }
+  var list=[]; for(var key in catMap)list.push([key,catMap[key]]);
+  list.sort(function(a,b){return b[1].sold-a[1].sold;});
+  var html='';
+  for(var i=0;i<list.length;i++){
+    var catName=list[i][0],x=list[i][1],avg=x.ws.length?(x.ws.reduce(function(a,b){return a+b;},0)/x.ws.length).toFixed(1):'\u2014',bar='';
+    for(var j=0;j<SORDER.length;j++){var st=SORDER[j],cnt=x.sts[st]||0;if(!cnt)continue;bar+='<div style="width:'+Math.round(cnt/x.n*100)+'%;min-width:3px;height:10px;background:'+SC[st].bar+';border-radius:1px" title="'+st+': '+cnt+'"></div>';}
+    html+='<tr><td style="font-weight:600">'+esc(catName)+'</td><td style="text-align:right">'+x.n+'</td>'+
+      '<td style="text-align:right">'+x.sold.toLocaleString()+'</td><td style="text-align:right">'+x.soh.toLocaleString()+'</td>'+
+      '<td><div style="display:flex;gap:2px">'+bar+'</div></td><td style="text-align:right">'+avg+'</td></tr>';
+  }
+  document.getElementById('cbody').innerHTML=html;
+}
+
+/* ── Bundle manager ── */
+function skuOpts(sel){
+  var src=CSKUS.length>0?CSKUS:ASKUS,html='<option value="">-- select SKU --</option>';
+  for(var i=0;i<src.length;i++)html+='<option value="'+esc(src[i][0])+'"'+(src[i][0]===sel?' selected':'')+'>'+esc(src[i][0])+' \u2014 '+esc(src[i][1])+'</option>';
+  return html;
+}
+function getB(id){for(var i=0;i<BUNDLES.length;i++)if(BUNDLES[i].id===id)return BUNDLES[i]; return null;}
+
+function renderBM(){
+  var manual=[],auto=[],zeroed=[];
+  for(var i=0;i<BUNDLES.length;i++){var b=BUNDLES[i];var bLiveSold=getLiveSold(b.sku);if(bLiveSold===0)zeroed.push(b);else if(!b.auto)manual.push(b);else auto.push(b);}
+
+  function cards(arr){
+    var html='';
+    for(var i=0;i<arr.length;i++){
+      var b=arr[i],badge=b.auto?'<span class="autob">AUTO</span>':'<span class="manb">MANUAL</span>',ch='';
+      for(var c=0;c<b.comps.length;c++){
+        ch+='<div class="crow">'+
+          '<select data-bid="'+b.id+'" data-ci="'+c+'" data-fld="sku">'+skuOpts(b.comps[c].sku)+'</select>'+
+          '<span style="font-size:12px;color:#888">qty</span>'+
+          '<input type="number" value="'+b.comps[c].qty+'" min="1" max="99" data-bid="'+b.id+'" data-ci="'+c+'" data-fld="qty">'+
+          (b.comps.length>1?'<button class="delbtn" data-bid="'+b.id+'" data-ci="'+c+'">\u2715</button>':'')+
+          '</div>';
+      }
+      html+='<div class="bcard"><div class="bhdr"><div>'+
+        '<span class="bname">'+esc(b.name)+'</span>'+badge+
+        '<div style="margin-top:2px"><span class="skum">'+esc(b.sku)+'</span></div></div>'+
+        '<div style="display:flex;align-items:center;gap:6px">'+
+          '<span class="bsold">'+getLiveSold(b.sku)+' sold</span>'+
+          '<button class="delbundle" data-bid="'+b.id+'">\uD83D\uDDD1 Remove</button>'+
+        '</div></div>'+
+        '<div id="bc-'+b.id+'">'+ch+'</div>'+
+        '<button class="addcbtn" data-bid="'+b.id+'">+ Add component</button></div>';
+    }
+    return html;
+  }
+
+  var html='';
+  if(manual.length>0)html+='<div class="bmsec">\u26A0\uFE0F Manual \u2014 needs component mapping ('+manual.length+')</div>'+cards(manual);
+  if(auto.length>0)  html+='<div class="bmsec">\u2713 Auto-detected ('+auto.length+')</div>'+cards(auto);
+  if(zeroed.length>0)html+='<div class="bmsec" style="cursor:pointer" onclick="this.nextElementSibling.style.display=this.nextElementSibling.style.display===\'none\'?\'block\':\'none\'">\u25BA Zero-sold bundles ('+zeroed.length+')</div><div style="display:none">'+cards(zeroed)+'</div>';
+  document.getElementById('blist').innerHTML=html;
+
+  document.querySelectorAll('[data-fld="sku"]').forEach(function(el){el.addEventListener('change',function(){getB(this.getAttribute('data-bid')).comps[+this.getAttribute('data-ci')].sku=this.value;});});
+  document.querySelectorAll('[data-fld="qty"]').forEach(function(el){el.addEventListener('change',function(){getB(this.getAttribute('data-bid')).comps[+this.getAttribute('data-ci')].qty=+this.value;});});
+  document.querySelectorAll('.delbtn').forEach(function(el){el.addEventListener('click',function(){var b=getB(this.getAttribute('data-bid'));b.comps.splice(+this.getAttribute('data-ci'),1);renderBM();});});
+  document.querySelectorAll('.addcbtn').forEach(function(el){el.addEventListener('click',function(){var b=getB(this.getAttribute('data-bid'));var fsk=CSKUS.length>0?CSKUS[0][0]:ASKUS[0][0];b.comps.push({sku:fsk,qty:1});renderBM();});});
+  document.querySelectorAll('.delbundle').forEach(function(el){el.addEventListener('click',function(){var bid=this.getAttribute('data-bid');for(var i=0;i<BUNDLES.length;i++){if(BUNDLES[i].id===bid){BUNDLES.splice(i,1);break;}}renderBM();renderPicker();});});
+}
+
+function applyBundles(){
+  bundleAdj={}; var tu=0,sc=0;
+  BUNDLES.forEach(function(b){b.comps.forEach(function(c){if(!c.sku)return;var u=getLiveSold(b.sku)*(c.qty||1);if(!bundleAdj[c.sku])sc++;bundleAdj[c.sku]=(bundleAdj[c.sku]||0)+u;tu+=u;});});
+  document.getElementById('bstatus').textContent='\u2713 '+sc+' SKUs adjusted \u2014 '+tu.toLocaleString()+' extra units added';
+  saveSettings();
+  switchTab('stock');
+}
+
+/* ── Picker ── */
+function isAdded(sku){for(var i=0;i<BUNDLES.length;i++)if(BUNDLES[i].sku===sku)return true; return false;}
+function renderPicker(){
+  var q=document.getElementById('psearch').value.toLowerCase();
+  var items=PICKER.filter(function(p){
+    if(!q)return true;
+    if(p.name.toLowerCase().indexOf(q)!==-1)return true;
+    for(var v=0;v<p.variants.length;v++)if((p.variants[v].sku||'').toLowerCase().indexOf(q)!==-1)return true;
+    return false;
+  });
+  if(!items.length){document.getElementById('plist').innerHTML='<div class="pempty">No products found.</div>';return;}
+  var html='';
+  for(var i=0;i<items.length;i++){
+    var p=items[i];
+    if(p.variants.length>1){
+      for(var v=0;v<p.variants.length;v++){
+        var vr=p.variants[v],dn=p.name+(vr.variant&&vr.variant!=='Default Title'?' \u2014 '+vr.variant:''),bsku=vr.sku||'(no SKU)',added=isAdded(bsku);
+        html+='<div class="pitem'+(added?' padded':'')+'"><div class="pleft"><div class="pname">'+esc(dn)+'</div>'+
+          '<div class="pmeta"><span class="skum">'+esc(bsku)+'</span> &middot; '+esc(p.cat)+'</div></div>'+
+          '<span class="psold">'+vr.sold+' sold</span>'+
+          (added?'<span class="pdone">\u2713 Added</span>':'<button class="paddbtn" data-pn="'+esc(dn)+'" data-ps="'+esc(bsku)+'" data-pq="'+vr.sold+'">+ Add</button>')+
+          '</div>';
+      }
+    } else {
+      var vr=p.variants[0]||{sku:'',variant:'',sold:p.sold},bsku=vr.sku||'(no SKU)',added=isAdded(bsku);
+      html+='<div class="pitem'+(added?' padded':'')+'"><div class="pleft"><div class="pname">'+esc(p.name)+'</div>'+
+        '<div class="pmeta"><span class="skum">'+esc(bsku)+'</span> &middot; '+esc(p.cat)+'</div></div>'+
+        '<span class="psold">'+p.sold+' sold</span>'+
+        (added?'<span class="pdone">\u2713 Added</span>':'<button class="paddbtn" data-pn="'+esc(p.name)+'" data-ps="'+esc(bsku)+'" data-pq="'+vr.sold+'">+ Add</button>')+
+        '</div>';
+    }
+  }
+  document.getElementById('plist').innerHTML=html;
+  document.querySelectorAll('.paddbtn').forEach(function(el){el.addEventListener('click',function(){
+    var pn=this.getAttribute('data-pn'),ps=this.getAttribute('data-ps'),pq=parseInt(this.getAttribute('data-pq'))||0;
+    BUNDLES.push({id:'u'+(++nextBid),name:pn,sku:ps,sold:pq,auto:false,comps:[]});
+    renderBM(); renderPicker();
+  });});
+}
+
+/* ── CSV uploads ── */
+function showBanners(){
+  var ib=document.getElementById('ibanner'),bb=document.getElementById('bbanner');
+  ib.innerHTML='\u2713 '+esc(invFileName)+' &nbsp;&middot;&nbsp; '+RAW.length+' rows'; ib.style.display='flex';
+  bb.innerHTML='\u2713 '+esc(bunFileName)+' &nbsp;&middot;&nbsp; '+BUNDLES.length+' bundles loaded'; bb.style.display='flex';
+}
+
+function parseInvCSV(text){
+  var lines=text.split('\n'); if(lines.length<2)return [];
+  var hdr=lines[0].split(',').map(function(h){return h.trim().replace(/^"|"$/g,'').toLowerCase();});
+  function fi(fn){for(var i=0;i<hdr.length;i++)if(fn(hdr[i]))return i; return -1;}
+  var nI=fi(function(h){return h.indexOf('product title')!==-1;}),
+      vI=fi(function(h){return h.indexOf('variant title')!==-1;}),
+      sI=fi(function(h){return h.indexOf('variant sku')!==-1;}),
+      cI=fi(function(h){return h.indexOf('product type')!==-1;}),
+      sdI=fi(function(h){return h==='inventory units sold';}),
+      shI=fi(function(h){return h.indexOf('ending inventory units')!==-1&&h.indexOf('previous')===-1;});
+  var out=[];
+  for(var i=1;i<lines.length;i++){
+    var cols=[],cur='',inQ=false;
+    for(var j=0;j<lines[i].length;j++){var ch=lines[i][j];if(ch==='"')inQ=!inQ;else if(ch===','&&!inQ){cols.push(cur.trim());cur='';}else cur+=ch;}
+    cols.push(cur.trim());
+    var nm=(cols[nI]||'').replace(/^"|"$/g,'').trim(); if(!nm)continue;
+    out.push([nm,(cols[vI]||'').replace(/^"|"$/g,'').trim(),(cols[sI]||'').replace(/^"|"$/g,'').trim(),
+              (cols[cI]||'Uncategorised').replace(/^"|"$/g,'').trim()||'Uncategorised',parseInt(cols[sdI])||0,parseInt(cols[shI])||0]);
+  }
+  return out;
+}
+
+function parseBunCSV(text,invSold){
+  var lines=text.split('\n'); if(lines.length<2)return null;
+  var hdr=lines[0].split(',').map(function(h){return h.trim().replace(/^"|"$/g,'').toLowerCase();});
+  var skuI=hdr.indexOf('sku'),titleI=hdr.indexOf('title'),pidI=hdr.indexOf('product_id'),typeI=hdr.indexOf('type');
+  if(skuI===-1||typeI===-1)return null;
+  var brows=[],crows=[];
+  for(var i=1;i<lines.length;i++){
+    var cols=[],cur='',inQ=false;
+    for(var j=0;j<lines[i].length;j++){var ch=lines[i][j];if(ch==='"')inQ=!inQ;else if(ch===','&&!inQ){cols.push(cur.trim());cur='';}else cur+=ch;}
+    cols.push(cur.trim());
+    var sku=(cols[skuI]||'').replace(/^"|"$/g,'').trim(),title=(cols[titleI]||'').replace(/^"|"$/g,'').trim(),pid=(cols[pidI]||'').replace(/^"|"$/g,'').trim(),type=(cols[typeI]||'').replace(/^"|"$/g,'').trim();
+    if(type==='BUNDLE'&&sku)brows.push({sku:sku,title:title,pid:pid});
+    else if(type==='COMPONENT'&&sku)crows.push({sku:sku,title:title,pid:pid});
+  }
+  var byPid={};
+  brows.concat(crows).forEach(function(r){if(!byPid[r.pid])byPid[r.pid]=[];byPid[r.pid].push(r);});
+  var autoMap={};
+  for(var pid in byPid){
+    var bv=byPid[pid].filter(function(r){return brows.some(function(b){return b.sku===r.sku&&b.pid===pid;})&&r.sku.indexOf('+')===-1;});
+    var cv=byPid[pid].filter(function(r){return crows.some(function(c){return c.sku===r.sku&&c.pid===pid;});});
+    if(bv.length&&cv.length)bv.forEach(function(b){autoMap[b.sku]=cv;});
+  }
+  var HM={'B54-BL':'B54-BL','B54-DS':'B54-DS','B58-BL':'B58-BL','B58-DS':'B58-DS','E61-BL':'E61-BL','E61-DS':'E61-DS','G58-BL':'G58-BL','SB2-BL':'SB2-BL','SB3-BL':'SB3-BL','DL3-BLDA':'DL3-BLDA','DL3-BLLS':'DL3-BLLS'};
+  var HDL={'HBB':'HBB','HBW':'HBW','HRW':'HRW','HBR':'HBR','HBS':'HBS'};
+  function decPF(s){var m=s.match(/^(B54-BL|B54-DS|B58-BL|B58-DS|E61-BL|E61-DS|G58-BL|SB2-BL|SB3-BL|DL3-BLDA|DL3-BLLS)\/+([A-Z]+)$/);if(m&&HM[m[1]]&&HDL[m[2]])return [{sku:HM[m[1]],qty:1},{sku:HDL[m[2]],qty:1}];return null;}
+  var seen={},newBundles=[];
+  brows.sort(function(a,b){return(invSold[b.sku]||0)-(invSold[a.sku]||0);});
+  brows.forEach(function(b){
+    if(seen[b.sku])return; seen[b.sku]=true;
+    var sold=invSold[b.sku]||0,comps=[],auto=false;
+    if(b.sku.indexOf('+')!==-1){var pts=b.sku.split('+').map(function(p){return p.trim();}).filter(Boolean);comps=pts.map(function(p){return{sku:p,qty:1};});auto=true;}
+    else if(autoMap[b.sku]){var qty=(/x 2|Set of 2|Pack of Two/).test(b.title)?2:(/Pack of Four/).test(b.title)?4:1;comps=autoMap[b.sku].map(function(c){return{sku:c.sku,qty:qty};});auto=true;}
+    else{var pf=decPF(b.sku);if(pf){comps=pf;auto=true;}}
+    var bid='r'+String(Math.abs(b.sku.split('').reduce(function(a,c){return(a<<5)-a+c.charCodeAt(0);},0))%9999999);
+    newBundles.push({id:bid,name:b.title,sku:b.sku,sold:sold,auto:auto,comps:comps});
+  });
+  var seenC={},newComp=[];
+  crows.forEach(function(c){if(c.sku&&!seenC[c.sku]){seenC[c.sku]=true;newComp.push([c.sku,c.title]);}});
+  return{bundles:newBundles,compSkus:newComp};
+}
+
+document.getElementById('inv-input').addEventListener('change',function(e){
+  var file=e.target.files[0]; if(!file)return;
+  var r=new FileReader();
+  r.onload=function(ev){
+    var parsed=parseInvCSV(ev.target.result);
+    if(!parsed.length){alert('Could not parse inventory CSV.');return;}
+    RAW.length=0; for(var i=0;i<parsed.length;i++)RAW.push(parsed[i]);
+    invFileName=file.name;
+    var seenA={},gm={};
+    ASKUS.length=0; PICKER.length=0;
+    for(var i=0;i<parsed.length;i++){
+      var row=parsed[i];
+      if(row[2]&&!seenA[row[2]]&&row[2].indexOf('+')===-1){seenA[row[2]]=true;ASKUS.push([row[2],row[0]+' \u2013 '+row[1]]);}
+      if(!gm[row[0]])gm[row[0]]={name:row[0],cat:row[3],sold:0,variants:[]};
+      gm[row[0]].sold+=row[4]; gm[row[0]].variants.push({sku:row[2],variant:row[1],sold:row[4]});
+    }
+    ASKUS.sort(function(a,b){return a[0].localeCompare(b[0]);});
+    for(var key in gm)PICKER.push(gm[key]);
+    PICKER.sort(function(a,b){return b.sold-a.sold;});
+    var catSet=[],catSeen={};
+    for(var i=0;i<parsed.length;i++)if(parsed[i][3]&&!catSeen[parsed[i][3]]){catSet.push(parsed[i][3]);catSeen[parsed[i][3]]=true;}
+    catSet.sort();
+    var cfEl=document.getElementById('catf'); cfEl.innerHTML='<option value="">All categories</option>';
+    for(var i=0;i<catSet.length;i++){var o=document.createElement('option');o.value=catSet[i];o.textContent=catSet[i];cfEl.appendChild(o);}
+    var m=file.name.match(/(\d{4}-\d{2}-\d{2})[^\d]+(\d{4}-\d{2}-\d{2})/);
+    if(m)document.getElementById('sub').textContent='Brewing Culture \u00b7 '+m[1]+' \u2013 '+m[2];
+    /* Update bundle sold counts to reflect new inventory CSV */
+    var newInvSold={};
+    for(var i=0;i<parsed.length;i++) if(parsed[i][2]) newInvSold[parsed[i][2]]=(newInvSold[parsed[i][2]]||0)+parsed[i][4];
+    for(var i=0;i<BUNDLES.length;i++) BUNDLES[i].sold=newInvSold[BUNDLES[i].sku]||0;
+    bundleAdj={}; expanded={}; activePill=''; curPage=0; sortMode='sold';
+    document.getElementById('ibanner').innerHTML='\u2713 '+esc(invFileName)+' &nbsp;&middot;&nbsp; '+parsed.length+' rows';
+    document.getElementById('ibanner').style.display='flex';
+    renderPills(); renderStock();
+  };
+  r.readAsText(file);
+});
+
+/* ── Transfers CSV upload ── */
+function parseTransfersCSV(text){
+  /* Handles Shopify native Transfers export
+     Key columns: SKU (or "Variant SKU"), "Incoming" or "Accepted" quantity
+     Also handles simple 2-column CSV: sku, quantity */
+  var lines=text.split('\n');
+  if(lines.length<2) return {};
+  var hdr=lines[0].split(',').map(function(h){return h.trim().replace(/^"|"$/g,'').toLowerCase();});
+
+  /* Find relevant columns - Shopify transfers export uses these names */
+  function fi(names){
+    for(var n=0;n<names.length;n++)
+      for(var i=0;i<hdr.length;i++)
+        if(hdr[i].indexOf(names[n])!==-1) return i;
+    return -1;
+  }
+  var skuI = fi(['variant sku','sku']);
+  var qtyI = fi(['incoming','accepted quantity','quantity ordered','quantity','qty']);
+  if(skuI===-1||qtyI===-1) return null;  /* can't parse */
+
+  var result={};
+  for(var i=1;i<lines.length;i++){
+    var cols=[],cur='',inQ=false;
+    for(var j=0;j<lines[i].length;j++){
+      var ch=lines[i][j];
+      if(ch==='"')inQ=!inQ;
+      else if(ch===','&&!inQ){cols.push(cur.trim());cur='';}
+      else cur+=ch;
+    }
+    cols.push(cur.trim());
+    var sku=(cols[skuI]||'').replace(/^"|"$/g,'').trim();
+    var qty=parseInt(cols[qtyI])||0;
+    if(sku&&qty>0){
+      result[sku]=(result[sku]||0)+qty;
+    }
+  }
+  return result;
+}
+
+document.getElementById('inc-input').addEventListener('change',function(e){
+  var file=e.target.files[0]; if(!file) return;
+  var reader=new FileReader();
+  reader.onload=function(ev){
+    var result=parseTransfersCSV(ev.target.result);
+    if(!result){
+      alert('Could not parse Transfers CSV.\n\nMake sure it has SKU and Incoming/Quantity columns.\nShopify: Inventory → Transfers → Export');
+      return;
+    }
+    var count=Object.keys(result).length;
+    if(count===0){
+      alert('No incoming stock found in this file. Check the file has quantity > 0.');
+      return;
+    }
+    /* Merge into incomingStock */
+    incomingStock={};
+    for(var k in result) incomingStock[k]=result[k];
+    var totalUnits=0; for(var k in incomingStock) totalUnits+=incomingStock[k];
+    var banner=document.getElementById('incbanner');
+    banner.innerHTML='✓ '+esc(file.name)+' &nbsp;&middot;&nbsp; '+count+' SKUs &nbsp;&middot;&nbsp; '+totalUnits.toLocaleString()+' total incoming units';
+    banner.style.display='flex';
+    /* Save to settings and refresh */
+    saveSettings();
+    renderPills(); renderStock();
+    if(curTab==='reorder') renderReorder();
+    showSaveToast('✓ '+count+' SKUs incoming loaded');
+  };
+  reader.readAsText(file);
+});
+
+document.getElementById('bun-input').addEventListener('change',function(e){
+  var file=e.target.files[0]; if(!file)return;
+  var r=new FileReader();
+  r.onload=function(ev){
+    var invSold={};
+    for(var i=0;i<RAW.length;i++)if(RAW[i][2])invSold[RAW[i][2]]=(invSold[RAW[i][2]]||0)+RAW[i][4];
+    var result=parseBunCSV(ev.target.result,invSold);
+    if(!result||!result.bundles.length){alert('Could not parse Bundles.app CSV.');return;}
+    BUNDLES.length=0; for(var i=0;i<result.bundles.length;i++)BUNDLES.push(result.bundles[i]);
+    if(result.compSkus.length){CSKUS.length=0; for(var i=0;i<result.compSkus.length;i++)CSKUS.push(result.compSkus[i]);}
+    bunFileName=file.name;
+    document.getElementById('bbanner').innerHTML='\u2713 '+esc(bunFileName)+' &nbsp;&middot;&nbsp; '+BUNDLES.length+' bundles loaded';
+    document.getElementById('bbanner').style.display='flex';
+    bundleAdj={};
+    if(curTab==='bundles'){renderBM();renderPicker();}
+  };
+  r.readAsText(file);
+});
+
+/* ── Tab switching ── */
+function switchTab(t){
+  curTab=t;
+  var views=['stock','reorder','size','cat','bundles'];
+  for(var i=0;i<views.length;i++){
+    document.getElementById('view-'+views[i]).style.display=views[i]===t?'':'none';
+    document.getElementById('tab-'+views[i]).className='tab'+(views[i]===t?' active':'');
+  }
+  if(t==='reorder')renderReorder();
+  if(t==='size')   renderSize();
+  if(t==='cat')    renderCat();
+  if(t==='bundles'){renderBM();renderPicker();}
+}
+function setSort(mode,btn){sortMode=mode;document.querySelectorAll('.sort-btn').forEach(function(b){b.classList.remove('active');});if(btn)btn.classList.add('active');curPage=0;renderStock();}
+function changePage(dir){curPage+=dir;renderStock();}
+function fullRefresh(){curPage=0;renderPills();renderStock();if(curTab==='reorder')renderReorder();if(curTab==='size')renderSize();if(curTab==='cat')renderCat();}
+
+window.switchTab=switchTab; window.setSort=setSort; window.changePage=changePage;
+window.fullRefresh=fullRefresh; window.applyBundles=applyBundles; window.exportCSV=exportCSV;
+window.saveSettings=saveSettings; window.loadSettings=loadSettings; window.exportSettings=exportSettings; window.importSettings=importSettings;
+
+/* ── Save / Load settings ── */
+function gatherSettings(){
+  return {
+    version: 1,
+    savedAt: new Date().toISOString(),
+    desiredWeeks: document.getElementById('dw').value,
+    leadTime: document.getElementById('lt').value,
+    bundles: JSON.parse(JSON.stringify(BUNDLES)),
+    bundleAdj: JSON.parse(JSON.stringify(bundleAdj)),
+    incomingStock: JSON.parse(JSON.stringify(incomingStock))
+  };
+}
+
+function applyLoadedSettings(s){
+  if(!s||s.version!==1) return false;
+  document.getElementById('dw').value = s.desiredWeeks||24;
+  document.getElementById('lt').value  = s.leadTime||0;
+  if(s.bundles&&s.bundles.length){
+    BUNDLES.length=0;
+    for(var i=0;i<s.bundles.length;i++) BUNDLES.push(s.bundles[i]);
+  }
+  if(s.bundleAdj){
+    bundleAdj={};
+    for(var k in s.bundleAdj) bundleAdj[k]=s.bundleAdj[k];
+  }
+  if(s.incomingStock){
+    incomingStock={};
+    for(var k in s.incomingStock) incomingStock[k]=s.incomingStock[k];
+  }
+  return true;
+}
+
+function saveSettings(){
+  try{
+    var data=gatherSettings();
+    localStorage.setItem('bc_snapshot_settings', JSON.stringify(data));
+    showSaveToast('✓ Settings saved to browser');
+  } catch(e){
+    showSaveToast('⚠ Could not save: '+e.message, true);
+  }
+}
+
+function loadSettings(){
+  try{
+    var raw=localStorage.getItem('bc_snapshot_settings');
+    if(!raw){ showSaveToast('⚠ No saved settings found', true); return; }
+    var s=JSON.parse(raw);
+    if(applyLoadedSettings(s)){
+      var when=s.savedAt?new Date(s.savedAt).toLocaleString():'unknown';
+      showSaveToast('✓ Settings loaded (saved '+when+')');
+      fullRefresh();
+      if(curTab==='bundles'){renderBM();renderPicker();}
+    }
+  } catch(e){
+    showSaveToast('⚠ Could not load: '+e.message, true);
+  }
+}
+
+function exportSettings(){
+  try{
+    var data=gatherSettings();
+    var json=JSON.stringify(data, null, 2);
+    var a=document.createElement('a');
+    a.href=URL.createObjectURL(new Blob([json],{type:'application/json'}));
+    a.download='bc_snapshot_settings.json';
+    a.click();
+    showSaveToast('✓ Settings exported as JSON file');
+  } catch(e){
+    showSaveToast('⚠ Export failed: '+e.message, true);
+  }
+}
+
+function importSettings(){
+  var input=document.createElement('input');
+  input.type='file'; input.accept='.json';
+  input.onchange=function(e){
+    var file=e.target.files[0]; if(!file) return;
+    var reader=new FileReader();
+    reader.onload=function(ev){
+      try{
+        var s=JSON.parse(ev.target.result);
+        if(applyLoadedSettings(s)){
+          showSaveToast('✓ Settings imported successfully');
+          fullRefresh();
+          if(curTab==='bundles'){renderBM();renderPicker();}
+        } else {
+          showSaveToast('⚠ Invalid settings file', true);
+        }
+      } catch(ex){
+        showSaveToast('⚠ Could not parse file: '+ex.message, true);
+      }
+    };
+    reader.readAsText(file);
+  };
+  input.click();
+}
+
+function showSaveToast(msg, isError){
+  var t=document.getElementById('save-toast');
+  if(!t) return;
+  t.textContent=msg;
+  t.style.background=isError?'#b03030':'#1e7a45';
+  t.style.display='block';
+  t.style.opacity='1';
+  setTimeout(function(){
+    t.style.opacity='0';
+    setTimeout(function(){t.style.display='none';},400);
+  }, 3000);
+}
+
+/* ── Init ── */
+(function init(){
+  var catSet=[],catSeen={};
+  for(var i=0;i<RAW.length;i++)if(RAW[i][3]&&!catSeen[RAW[i][3]]){catSet.push(RAW[i][3]);catSeen[RAW[i][3]]=true;}
+  catSet.sort();
+  var cfEl=document.getElementById('catf');
+  for(var i=0;i<catSet.length;i++){var o=document.createElement('option');o.value=catSet[i];o.textContent=catSet[i];cfEl.appendChild(o);}
+  document.getElementById('srch').addEventListener('input',function(){curPage=0;renderStock();});
+  document.getElementById('catf').addEventListener('change',function(){curPage=0;renderStock();});
+  document.getElementById('stf').addEventListener('change',function(){curPage=0;activePill='';renderPills();renderStock();});
+  document.getElementById('psearch').addEventListener('input',renderPicker);
+  /* Auto-load saved settings if they exist */
+  try{
+    var _saved=localStorage.getItem('bc_snapshot_settings');
+    if(_saved){
+      var _s=JSON.parse(_saved);
+      if(applyLoadedSettings(_s)){
+        var _when=_s.savedAt?new Date(_s.savedAt).toLocaleString():'';
+        document.getElementById('settings-load-info').textContent='Settings auto-loaded (saved '+_when+')';
+        document.getElementById('settings-load-info').style.display='block';
+      }
+    }
+  } catch(_e){}
+  showBanners(); renderPills(); renderStock();
+})();
+
+})();
+
+</script>
+</body>
+</html>
